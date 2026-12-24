@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TRACKIT</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body class="page page--app">
+
+  <!-- Full-page loading state while the session is checked -->
+  <div class="splash is-loading" id="app-loading" role="status" aria-live="polite">
+    <div class="splash__box">
+      <span class="splash__spinner" aria-hidden="true"></span>
+      <p class="splash__text">Checking your session...</p>
+    </div>
+  </div>
+
+  <div class="app" id="app-shell" hidden>
+
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar__head">
+        <a class="brand" href="#dashboard">
+          <span class="brand__mark" aria-hidden="true">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          </span>
+          <span class="brand__name">TRACKIT</span>
+        </a>
+        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="Close menu">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar__nav" id="main-nav">
+        <a class="sidebar__link" href="#dashboard" data-nav="dashboard">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span class="sidebar__label">Dashboard</span>
+        </a>
+        <a class="sidebar__link" href="#live" data-nav="live">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+          <span class="sidebar__label">Live Customers &amp; Tracking</span>
+        </a>
+        <a class="sidebar__link" href="#replay" data-nav="replay">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/></svg>
+          <span class="sidebar__label">Route Replay</span>
+        </a>
+        <a class="sidebar__link" href="#tasks" data-nav="tasks" data-roles="admin branch_manager">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>
+          <span class="sidebar__label">Daily Tasks &amp; Geofencing</span>
+        </a>
+        <a class="sidebar__link" href="#visits" data-nav="visits">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span class="sidebar__label">Visits</span>
+        </a>
+        <a class="sidebar__link" href="#customers" data-nav="customers">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>
+          <span class="sidebar__label">Customers</span>
+        </a>
+        <a class="sidebar__link" href="#alerts" data-nav="alerts">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <span class="sidebar__label">Alerts</span>
+          <span class="badge" id="nav-alerts-badge" aria-live="polite" hidden><span data-field="count">0</span></span>
+        </a>
+        <a class="sidebar__link" href="#reports" data-nav="reports">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+          <span class="sidebar__label">Reports</span>
+        </a>
+        <a class="sidebar__link" href="#team" data-nav="team">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
+          <span class="sidebar__label">Team &amp; Branches</span>
+        </a>
+        <a class="sidebar__link" href="#settings" data-nav="settings" data-roles="admin">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          <span class="sidebar__label">Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__foot">
+        <p class="sidebar__version">TRACKIT web console</p>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+    <!-- ============ MAIN COLUMN ============ -->
+    <div class="app__main">
+      <header class="topbar" id="topbar">
+        <button class="icon-btn topbar__menu" id="menu-toggle" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+
+        <h1 class="topbar__title" id="view-title">Dashboard</h1>
+
+        <div class="topbar__tools">
+          <div class="field field--inline" data-roles="admin">
+            <label class="field__label field__label--hidden" for="branch-filter">Branch</label>
+            <select class="field__input" id="branch-filter" name="branch_id">
+              <option value="">All branches</option>
+            </select>
+          </div>
+
+          <span class="conn" id="conn-indicator" data-status="off" role="status" aria-live="polite">
+            <span class="conn__dot" aria-hidden="true"></span>
+            <span class="conn__label" id="conn-label">Connecting...</span>
+          </span>
+
+          <a class="icon-btn bell" id="alerts-bell" href="#alerts" aria-label="Alerts">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="badge badge--floating" id="bell-count" aria-live="polite" hidden>0</span>
+          </a>
+
+          <div class="user-block" id="user-block">
+            <span class="user-block__avatar" id="user-initials" aria-hidden="true">U</span>
+            <span class="user-block__text">
+              <span class="user-block__name" id="user-name">User</span>
+              <span class="chip chip--role" id="user-role" data-role="admin">Admin</span>
+            </span>
+            <button class="btn btn--ghost btn--sm" id="sign-out" type="button">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              <span>Sign out</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+
+        <!-- ================= DASHBOARD ================= -->
+        <section class="view" id="view-dashboard" data-view="dashboard" aria-labelledby="dashboard-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="dashboard-heading">Today at a glance</h2>
+            <p class="view__sub" id="dashboard-date">Live numbers for the current day.</p>
+          </header>
+
+          <div class="placeholder is-loading" id="dashboard-loading" role="status" aria-live="polite"><span class="placeholder__spinner" aria-hidden="true"></span> Loading today's numbers...</div>
+
+          <div class="view__body" id="dashboard-body">
+            <div class="kpi-grid" id="dashboard-kpis">
+              <article class="kpi-card" data-kpi="on_duty" data-status="on_duty">
+                <h3 class="kpi-card__label">Officers on duty</h3>
+                <p class="kpi-card__value" data-field="on_duty">0</p>
+                <p class="kpi-card__hint" data-field="on_duty_hint">of 0 field officers</p>
+              </article>
+              <article class="kpi-card" data-kpi="on_break" data-status="on_break">
+                <h3 class="kpi-card__label">On break</h3>
+                <p class="kpi-card__value" data-field="on_break">0</p>
+                <p class="kpi-card__hint">Declared or detected</p>
+              </article>
+              <article class="kpi-card" data-kpi="problem" data-status="location_off">
+                <h3 class="kpi-card__label">Location off / signal lost</h3>
+                <p class="kpi-card__value" data-field="problem">0</p>
+                <p class="kpi-card__hint" data-field="problem_hint">Needs attention</p>
+              </article>
+              <article class="kpi-card" data-kpi="places" data-status="visited">
+                <h3 class="kpi-card__label">Places visited today</h3>
+                <p class="kpi-card__value"><span data-field="visited">0</span> <span class="kpi-card__of">/ <span data-field="assigned">0</span></span></p>
+                <p class="kpi-card__hint">Visited out of assigned</p>
+              </article>
+              <article class="kpi-card" data-kpi="distance">
+                <h3 class="kpi-card__label">Distance today</h3>
+                <p class="kpi-card__value"><span data-field="distance_km">0</span> <span class="kpi-card__unit">km</span></p>
+                <p class="kpi-card__hint">All field officers combined</p>
+              </article>
+              <article class="kpi-card" data-kpi="alerts" data-severity="warning">
+                <h3 class="kpi-card__label">Open alerts</h3>
+                <p class="kpi-card__value" data-field="open_alerts">0</p>
+                <p class="kpi-card__hint">Not yet resolved</p>
+              </article>
+            </div>
+
+            <div class="grid grid--main-side">
+              <section class="card" aria-labelledby="dash-officers-title">
+                <header class="card__head">
+                  <h3 class="card__title" id="dash-officers-title">Officers today</h3>
+                </header>
+                <div class="table-scroll">
+                  <table class="data-table" id="dash-officers-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Officer</th>
+                        <th scope="col">Branch</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last seen</th>
+                        <th scope="col">Battery</th>
+                        <th scope="col" class="num">Distance</th>
+                        <th scope="col" class="num">Tasks</th>
+                        <th scope="col"><span class="visually-hidden">Open</span></th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-officers-body"></tbody>
+                  </table>
+                </div>
+                <div class="empty-state" id="dash-officers-empty" hidden>
+                  <p class="empty-state__title">No field officers to show</p>
+                  <p class="empty-state__text">Officers appear here once they are added to a branch and start their day.</p>
+                </div>
+              </section>
+
+              <section class="card" aria-labelledby="dash-alerts-title">
+                <header class="card__head">
+                  <h3 class="card__title" id="dash-alerts-title">Latest alerts</h3>
+                  <a class="link" href="#alerts">See all</a>
+                </header>
+                <ul class="list" id="dash-alerts-list"></ul>
+                <div class="empty-state" id="dash-alerts-empty" hidden>
+                  <p class="empty-state__title">All quiet</p>
+                  <p class="empty-state__text">There are no alerts right now.</p>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= LIVE ================= -->
+        <section class="view" id="view-live" data-view="live" aria-labelledby="live-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="live-heading">Live Customers &amp; Tracking</h2>
+            <p class="view__sub">Field officers, branch managers and customers on one map. Updates arrive instantly.</p>
+          </header>
+
+          <div class="live">
+            <div class="live__map-wrap map-wrap">
+              <div class="map-toolbar" id="live-toolbar">
+                <fieldset class="layer-toggles">
+                  <legend class="visually-hidden">Map layers</legend>
+                  <label class="toggle"><input class="toggle__input" type="checkbox" id="layer-officers" name="layer_officers" checked><span class="toggle__label"><span class="legend-dot legend-dot--officer" aria-hidden="true"></span>Officers</span></label>
+                  <label class="toggle"><input class="toggle__input" type="checkbox" id="layer-managers" name="layer_managers" checked><span class="toggle__label"><span class="legend-dot legend-dot--manager" aria-hidden="true"></span>Branch managers</span></label>
+                  <label class="toggle"><input class="toggle__input" type="checkbox" id="layer-customers" name="layer_customers" checked><span class="toggle__label"><span class="legend-dot legend-dot--customer" aria-hidden="true"></span>Customers</span></label>
+                  <label class="toggle"><input class="toggle__input" type="checkbox" id="layer-geofences" name="layer_geofences" checked><span class="toggle__label"><span class="legend-dot legend-dot--task" aria-hidden="true"></span>Today's geofences</span></label>
+                </fieldset>
+                <div class="map-toolbar__buttons">
+                  <button class="btn btn--sm" id="live-fit" type="button">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                    <span>Fit all</span>
+                  </button>
+                  <button class="btn btn--sm" id="live-3d-toggle" type="button" aria-pressed="false">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+                    <span id="live-3d-label">3D view</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="map" id="live-map" role="application" aria-label="Live map of officers, managers and customers"></div>
+              <div class="placeholder is-loading map-wrap__loading" id="live-loading" role="status" aria-live="polite"><span class="placeholder__spinner" aria-hidden="true"></span> Loading map...</div>
+
+              <ul class="legend" id="live-legend" aria-label="Map legend">
+                <li class="legend__item"><span class="legend-dot legend-dot--officer" aria-hidden="true"></span> Field Officer</li>
+                <li class="legend__item"><span class="legend-dot legend-dot--manager" aria-hidden="true"></span> Branch Manager (at branch office)</li>
+                <li class="legend__item"><span class="legend-dot legend-dot--customer" aria-hidden="true"></span> Customer</li>
+              </ul>
+            </div>
+
+            <aside class="live__panel panel" aria-label="Tracking list">
+              <div class="field">
+                <label class="field__label" for="live-search">Search</label>
+                <input class="field__input" id="live-search" name="q" type="search" autocomplete="off" placeholder="Officer, customer or village">
+              </div>
+
+              <ul class="count-row" id="live-counts" aria-live="polite">
+                <li class="count-row__item" data-type="officer"><span class="count-row__num" data-field="officers">0</span> <span class="count-row__label">Officers</span></li>
+                <li class="count-row__item" data-type="manager"><span class="count-row__num" data-field="managers">0</span> <span class="count-row__label">Managers</span></li>
+                <li class="count-row__item" data-type="customer"><span class="count-row__num" data-field="customers">0</span> <span class="count-row__label">Customers</span></li>
+              </ul>
+
+              <h3 class="panel__title">Field officers</h3>
+              <ul class="list list--selectable" id="live-officer-list"></ul>
+              <div class="empty-state" id="live-empty" hidden>
+                <p class="empty-state__title">Nobody to show</p>
+                <p class="empty-state__text">No officers match your search or branch filter.</p>
+              </div>
+
+              <div class="detail-card" id="live-detail" hidden></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= REPLAY ================= -->
+        <section class="view" id="view-replay" data-view="replay" aria-labelledby="replay-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="replay-heading">Route Replay</h2>
+            <p class="view__sub">Watch a field officer's day play back on the map.</p>
+          </header>
+
+          <form class="toolbar" id="replay-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="replay-officer">Field officer</label>
+              <select class="field__input" id="replay-officer" name="officer_id" required>
+                <option value="">Choose an officer</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="replay-date">Date</label>
+              <input class="field__input" id="replay-date" name="work_date" type="date" required>
+            </div>
+            <button class="btn btn--primary" id="replay-load" type="submit">
+              <span class="btn__label">Load</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <div class="replay">
+            <div class="replay__main">
+              <div class="map-wrap">
+                <div class="map" id="replay-map" role="application" aria-label="Route replay map"></div>
+                <div class="placeholder is-loading map-wrap__loading" id="replay-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading route...</div>
+                <div class="empty-state empty-state--overlay" id="replay-empty" hidden>
+                  <p class="empty-state__title">No route for this day</p>
+                  <p class="empty-state__text">Pick an officer and a date, then press Load. If the officer did not start duty that day there is nothing to replay.</p>
+                </div>
+              </div>
+
+              <div class="player" id="replay-player" aria-label="Replay controls">
+                <div class="player__buttons">
+                  <button class="icon-btn icon-btn--primary" id="replay-play" type="button" aria-label="Play" aria-pressed="false">
+                    <svg class="icon icon--play" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>
+                    <svg class="icon icon--pause" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+                  </button>
+                  <button class="icon-btn" id="replay-restart" type="button" aria-label="Restart from the beginning">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                  </button>
+                </div>
+
+                <div class="field field--inline">
+                  <label class="field__label" for="replay-speed">Speed</label>
+                  <select class="field__input" id="replay-speed" name="speed">
+                    <option value="1">1x</option>
+                    <option value="5">5x</option>
+                    <option value="10">10x</option>
+                    <option value="30">30x</option>
+                    <option value="60" selected>60x</option>
+                    <option value="120">120x</option>
+                    <option value="300">300x</option>
+                  </select>
+                </div>
+
+                <div class="player__timeline">
+                  <label class="field__label field__label--hidden" for="replay-slider">Timeline</label>
+                  <input class="slider" id="replay-slider" name="position" type="range" min="0" max="1000" step="1" value="0">
+                </div>
+
+                <div class="player__readout" aria-live="off">
+                  <p class="player__time"><span class="player__label">Time</span> <time id="replay-timestamp" datetime="">--:--:--</time></p>
+                  <p class="player__distance"><span class="player__label">Distance</span> <span id="replay-distance">0.0</span> km of <span id="replay-distance-total">0.0</span> km</p>
+                </div>
+
+                <button class="btn btn--sm" id="replay-3d-toggle" type="button" aria-pressed="false">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+                  <span id="replay-3d-label">3D view</span>
+                </button>
+              </div>
+            </div>
+
+            <aside class="replay__side panel" aria-labelledby="replay-events-title">
+              <h3 class="panel__title" id="replay-events-title">Day timeline</h3>
+              <ol class="timeline" id="replay-events"></ol>
+              <div class="empty-state" id="replay-events-empty" hidden>
+                <p class="empty-state__title">No events yet</p>
+                <p class="empty-state__text">Duty, place arrivals, breaks and visits show up here.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ================= TASKS ================= -->
+        <section class="view" id="view-tasks" data-view="tasks" data-roles="admin branch_manager" aria-labelledby="tasks-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="tasks-heading">Daily Tasks &amp; Geofencing</h2>
+            <p class="view__sub">Set where each field officer must go today. Each place gets a geofence circle (60 m by default).</p>
+          </header>
+
+          <form class="toolbar" id="tasks-filter-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="tasks-date">Date</label>
+              <input class="field__input" id="tasks-date" name="work_date" type="date" required>
+            </div>
+            <div class="field">
+              <label class="field__label" for="tasks-officer">Field officer</label>
+              <select class="field__input" id="tasks-officer" name="officer_id" required>
+                <option value="">Choose an officer</option>
+              </select>
+            </div>
+            <button class="btn" id="tasks-copy-yesterday" type="button">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <span>Copy yesterday's locations</span>
+            </button>
+          </form>
+
+          <div class="placeholder is-loading" id="tasks-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading locations...</div>
+
+          <div class="grid grid--tasks">
+            <section class="card" aria-labelledby="tasks-list-title">
+              <header class="card__head">
+                <h3 class="card__title" id="tasks-list-title">Locations for this day</h3>
+                <button class="btn btn--primary btn--sm" id="task-add" type="button">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Add location</span>
+                </button>
+              </header>
+              <div class="table-scroll">
+                <table class="data-table" id="tasks-table">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="num">#</th>
+                      <th scope="col">Title</th>
+                      <th scope="col">Place</th>
+                      <th scope="col">Type</th>
+                      <th scope="col" class="num">Radius</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Arrived</th>
+                      <th scope="col">Left</th>
+                      <th scope="col">Time spent</th>
+                      <th scope="col"><span class="visually-hidden">Actions</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="tasks-body"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="tasks-empty" hidden>
+                <p class="empty-state__title">No locations set for this day</p>
+                <p class="empty-state__text">Choose an officer, then add the centers and villages they must visit.</p>
+              </div>
+            </section>
+
+            <section class="card" id="task-form-card" aria-labelledby="task-form-title">
+              <header class="card__head">
+                <h3 class="card__title" id="task-form-title">Add location</h3>
+              </header>
+
+              <form class="form" id="task-form" novalidate>
+                <input type="hidden" name="id" id="task-id">
+
+                <div class="form__row">
+                  <div class="field">
+                    <label class="field__label" for="task-title">Title</label>
+                    <input class="field__input" id="task-title" name="title" type="text" required maxlength="120" autocomplete="off" placeholder="e.g. Morning center meeting">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="task-type">Type</label>
+                    <select class="field__input" id="task-type" name="place_type" required>
+                      <option value="center">Center</option>
+                      <option value="village">Village</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="task-place-name">Place name</label>
+                  <input class="field__input" id="task-place-name" name="place_name" type="text" required maxlength="160" autocomplete="off" placeholder="Name of the center or village">
+                </div>
+
+                <div class="field field--search">
+                  <label class="field__label" for="place-search">Search for a place</label>
+                  <input class="field__input" id="place-search" name="place_search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="place-results" aria-autocomplete="list" placeholder="Type a village, town or landmark">
+                  <ul class="results" id="place-results" role="listbox" aria-label="Place search results" hidden></ul>
+                  <p class="field__hint" id="place-search-status" aria-live="polite"></p>
+                </div>
+
+                <div class="field">
+                  <label class="field__label" for="task-maps-url">Paste a Google Maps link or coordinates</label>
+                  <div class="input-group">
+                    <input class="field__input" id="task-maps-url" name="maps_url" type="text" autocomplete="off" placeholder="https://maps.google.com/... or 17.3850, 78.4867">
+                    <button class="btn" id="task-use-link" type="button">Use link</button>
+                  </div>
+                  <p class="field__hint is-error" id="task-link-error" role="alert" hidden></p>
+                </div>
+
+                <div class="form__row">
+                  <div class="field">
+                    <label class="field__label" for="task-lat">Latitude</label>
+                    <input class="field__input" id="task-lat" name="lat" type="number" step="any" min="-90" max="90" required inputmode="decimal">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="task-lng">Longitude</label>
+                    <input class="field__input" id="task-lng" name="lng" type="number" step="any" min="-180" max="180" required inputmode="decimal">
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="task-radius">Radius (metres)</label>
+                    <input class="field__input" id="task-radius" name="radius_m" type="number" min="20" max="60000" step="10" value="60" required inputmode="numeric">
+                  </div>
+                </div>
+
+                <div class="map-wrap map-wrap--small">
+                  <div class="map" id="task-map" role="application" aria-label="Pick the place on the map. Click or drag the pin."></div>
+                </div>
+                <p class="field__hint">Click the map or drag the pin to set the exact point. The circle shows the geofence.</p>
+                <p class="form__row-link"><a class="link" id="task-open-gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a></p>
+
+                <div class="field">
+                  <label class="field__label" for="task-notes">Notes (optional)</label>
+                  <textarea class="field__input" id="task-notes" name="notes" rows="2" maxlength="500"></textarea>
+                </div>
+
+                <p class="form__error" id="task-form-error" role="alert" hidden></p>
+
+                <div class="form__actions">
+                  <button class="btn btn--primary" id="task-save" type="submit">
+                    <span class="btn__label">Save location</span>
+                    <span class="btn__spinner" aria-hidden="true"></span>
+                  </button>
+                  <button class="btn" id="task-cancel" type="button">Cancel</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <!-- ================= VISITS ================= -->
+        <section class="view" id="view-visits" data-view="visits" aria-labelledby="visits-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="visits-heading">Visits</h2>
+            <p class="view__sub">Everyone met in the field, with the photo and where it was taken.</p>
+          </header>
+
+          <form class="toolbar" id="visits-filter-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="visits-date">Date</label>
+              <input class="field__input" id="visits-date" name="work_date" type="date">
+            </div>
+            <div class="field">
+              <label class="field__label" for="visits-officer">Field officer</label>
+              <select class="field__input" id="visits-officer" name="officer_id">
+                <option value="">All officers</option>
+              </select>
+            </div>
+            <button class="btn btn--primary" id="visits-apply" type="submit">Apply</button>
+          </form>
+
+          <div class="placeholder is-loading" id="visits-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading visits...</div>
+
+          <section class="card" aria-label="Visit list">
+            <div class="table-scroll">
+              <table class="data-table" id="visits-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Photo</th>
+                    <th scope="col">Officer</th>
+                    <th scope="col">Person met</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Kind</th>
+                    <th scope="col">Place / customer</th>
+                    <th scope="col">Purpose</th>
+                    <th scope="col">Notes</th>
+                    <th scope="col">Time</th>
+                    <th scope="col" class="num">From branch</th>
+                    <th scope="col">Geofence</th>
+                  </tr>
+                </thead>
+                <tbody id="visits-body"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="visits-empty" hidden>
+              <p class="empty-state__title">No visits found</p>
+              <p class="empty-state__text">Try another date or officer.</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================= CUSTOMERS ================= -->
+        <section class="view" id="view-customers" data-view="customers" aria-labelledby="customers-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="customers-heading">Customers</h2>
+            <p class="view__sub">Customers whose location has been captured appear as yellow dots on the live map.</p>
+          </header>
+
+          <div class="toolbar">
+            <div class="field field--grow">
+              <label class="field__label" for="customers-search">Search customers</label>
+              <input class="field__input" id="customers-search" name="q" type="search" autocomplete="off" placeholder="Name, phone or village">
+            </div>
+            <button class="btn btn--primary" id="customer-add" type="button">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span>Add customer</span>
+            </button>
+          </div>
+
+          <div class="placeholder is-loading" id="customers-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading customers...</div>
+
+          <section class="card" aria-label="Customer list">
+            <div class="table-scroll">
+              <table class="data-table" id="customers-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Village</th>
+                    <th scope="col">Location captured</th>
+                    <th scope="col">Added by</th>
+                    <th scope="col">Added on</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="customers-body"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="customers-empty" hidden>
+              <p class="empty-state__title">No customers yet</p>
+              <p class="empty-state__text">Customers added by field officers or by you will be listed here.</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================= ALERTS ================= -->
+        <section class="view" id="view-alerts" data-view="alerts" aria-labelledby="alerts-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="alerts-heading">Alerts</h2>
+            <p class="view__sub">Location turned off, lost signal, missed geofences, gatherings, long breaks and fake locations.</p>
+          </header>
+
+          <form class="toolbar" id="alerts-filter-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="alerts-type">Type</label>
+              <select class="field__input" id="alerts-type" name="type">
+                <option value="">All types</option>
+                <option value="location_off">Location off</option>
+                <option value="signal_lost">Signal lost</option>
+                <option value="geofence_missed">Geofence missed</option>
+                <option value="gathering">Gathering</option>
+                <option value="long_break">Long break</option>
+                <option value="mock_location">Fake location</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="alerts-status">Status</label>
+              <select class="field__input" id="alerts-status" name="status">
+                <option value="unread">Unread</option>
+                <option value="all">All</option>
+              </select>
+            </div>
+            <button class="btn" id="alerts-mark-all" type="button">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></svg>
+              <span>Mark all read</span>
+            </button>
+          </form>
+
+          <div class="placeholder is-loading" id="alerts-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading alerts...</div>
+
+          <ul class="card-list" id="alerts-list"></ul>
+          <div class="empty-state" id="alerts-empty" hidden>
+            <p class="empty-state__title">No alerts to show</p>
+            <p class="empty-state__text">Nothing matches these filters. That is usually good news.</p>
+          </div>
+        </section>
+
+        <!-- ================= REPORTS ================= -->
+        <section class="view" id="view-reports" data-view="reports" aria-labelledby="reports-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="reports-heading">End-of-day report</h2>
+            <p class="view__sub">One row per field officer: places visited, distance, time at places, breaks and efficiency.</p>
+          </header>
+
+          <form class="toolbar" id="reports-form" novalidate>
+            <div class="field">
+              <label class="field__label" for="reports-date">Date</label>
+              <input class="field__input" id="reports-date" name="work_date" type="date" required>
+            </div>
+            <button class="btn btn--primary" id="reports-generate" type="submit">
+              <span class="btn__label">Generate / Refresh</span>
+              <span class="btn__spinner" aria-hidden="true"></span>
+            </button>
+            <button class="btn" id="reports-export" type="button">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn" id="reports-print" type="button">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>Print</span>
+            </button>
+          </form>
+
+          <div class="placeholder is-loading" id="reports-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Building the report...</div>
+
+          <div class="view__body" id="reports-body">
+            <div class="kpi-grid kpi-grid--compact" id="reports-summary">
+              <article class="kpi-card">
+                <h3 class="kpi-card__label">Officers reported</h3>
+                <p class="kpi-card__value" data-field="officers">0</p>
+              </article>
+              <article class="kpi-card">
+                <h3 class="kpi-card__label">Centers visited</h3>
+                <p class="kpi-card__value" data-field="centers_visited">0</p>
+              </article>
+              <article class="kpi-card">
+                <h3 class="kpi-card__label">Villages visited</h3>
+                <p class="kpi-card__value" data-field="villages_visited">0</p>
+              </article>
+              <article class="kpi-card">
+                <h3 class="kpi-card__label">Places visited</h3>
+                <p class="kpi-card__value"><span data-field="tasks_visited">0</span> <span class="kpi-card__of">/ <span data-field="tasks_assigned">0</span></span></p>
+              </article>
+              <article class="kpi-card">
+                <h3 class="kpi-card__label">Total distance</h3>
+                <p class="kpi-card__value"><span data-field="distance_km">0</span> <span class="kpi-card__unit">km</span></p>
+              </article>
+              <article class="kpi-card" data-severity="warning">
+                <h3 class="kpi-card__label">Excess break time</h3>
+                <p class="kpi-card__value" data-field="excess_break">0 min</p>
+              </article>
+              <article class="kpi-card">
+                <h3 class="kpi-card__label">Average efficiency</h3>
+                <p class="kpi-card__value"><span data-field="efficiency">0</span><span class="kpi-card__unit">/100</span></p>
+              </article>
+            </div>
+
+            <section class="card" aria-label="Report by officer">
+              <div class="table-scroll">
+                <table class="data-table data-table--wide" id="reports-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Officer</th>
+                      <th scope="col" class="num">Centers</th>
+                      <th scope="col" class="num">Villages</th>
+                      <th scope="col" class="num">Places</th>
+                      <th scope="col" class="num">Distance</th>
+                      <th scope="col" class="num">Time at locations</th>
+                      <th scope="col" class="num">Travel time</th>
+                      <th scope="col" class="num">Declared break</th>
+                      <th scope="col" class="num">Detected idle</th>
+                      <th scope="col" class="num">Total break</th>
+                      <th scope="col" class="num">Over allowed</th>
+                      <th scope="col" class="num">Location off</th>
+                      <th scope="col" class="num">Gatherings</th>
+                      <th scope="col">Flags</th>
+                      <th scope="col">Efficiency</th>
+                      <th scope="col"><span class="visually-hidden">Details</span></th>
+                    </tr>
+                  </thead>
+                  <tbody id="reports-body-rows"></tbody>
+                </table>
+              </div>
+              <div class="empty-state" id="reports-empty" hidden>
+                <p class="empty-state__title">No report for this day</p>
+                <p class="empty-state__text">Choose a date and press Generate. Reports exist only for days when officers were on duty.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ================= TEAM ================= -->
+        <section class="view" id="view-team" data-view="team" aria-labelledby="team-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="team-heading">Team &amp; Branches</h2>
+            <p class="view__sub">People who use TRACKIT and the branch offices they belong to.</p>
+          </header>
+
+          <div class="placeholder is-loading" id="team-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading team...</div>
+
+          <section class="card" aria-labelledby="users-title">
+            <header class="card__head">
+              <h3 class="card__title" id="users-title">Users</h3>
+              <button class="btn btn--primary btn--sm" id="user-add" type="button" data-roles="admin">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add user</span>
+              </button>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table" id="users-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Employee code</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Branch</th>
+                    <th scope="col">Phone</th>
+                    <th scope="col">Active</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="users-body"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="users-empty" hidden>
+              <p class="empty-state__title">No users yet</p>
+              <p class="empty-state__text">Add the first branch manager or field officer.</p>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="branches-title">
+            <header class="card__head">
+              <h3 class="card__title" id="branches-title">Branches</h3>
+              <button class="btn btn--primary btn--sm" id="branch-add" type="button" data-roles="admin">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add branch</span>
+              </button>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table" id="branches-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Branch</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Coordinates</th>
+                    <th scope="col">Manager</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="branches-body"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="branches-empty" hidden>
+              <p class="empty-state__title">No branches yet</p>
+              <p class="empty-state__text">Add a branch with its office location.</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ================= SETTINGS ================= -->
+        <section class="view" id="view-settings" data-view="settings" data-roles="admin" aria-labelledby="settings-heading" hidden>
+          <header class="view__head">
+            <h2 class="view__title" id="settings-heading">Settings</h2>
+            <p class="view__sub">Company-wide rules used for alerts, breaks and reports.</p>
+          </header>
+
+          <div class="placeholder is-loading" id="settings-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading settings...</div>
+
+          <form class="form card card--pad" id="settings-form" novalidate>
+            <fieldset class="form__group">
+              <legend class="form__legend">Working day</legend>
+              <div class="form__row">
+                <div class="field">
+                  <label class="field__label" for="set-timezone">Timezone</label>
+                  <input class="field__input" id="set-timezone" name="timezone" type="text" required autocomplete="off" placeholder="Asia/Kolkata">
+                  <p class="field__hint">The time zone used for "today", reports and office hours.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-office-start">Office start</label>
+                  <input class="field__input" id="set-office-start" name="office_start" type="time" required>
+                  <p class="field__hint">Gatherings during office hours are flagged.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-office-end">Office end</label>
+                  <input class="field__input" id="set-office-end" name="office_end" type="time" required>
+                  <p class="field__hint">After this time gatherings are ignored.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__group">
+              <legend class="form__legend">Breaks</legend>
+              <div class="form__row">
+                <div class="field">
+                  <label class="field__label" for="set-allowed-break">Allowed break (minutes)</label>
+                  <input class="field__input" id="set-allowed-break" name="allowed_break_minutes" type="number" min="0" max="600" step="5" required inputmode="numeric">
+                  <p class="field__hint">Total break time allowed per day, such as one lunch hour.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-idle-radius">Idle radius (metres)</label>
+                  <input class="field__input" id="set-idle-radius" name="idle_radius_m" type="number" min="20" max="1000" step="5" required inputmode="numeric">
+                  <p class="field__hint">Staying inside this circle counts as standing still.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-idle-min">Idle time before break (minutes)</label>
+                  <input class="field__input" id="set-idle-min" name="idle_min_minutes" type="number" min="3" max="240" step="1" required inputmode="numeric">
+                  <p class="field__hint">Standing still this long is counted as a detected break.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__group">
+              <legend class="form__legend">Geofences &amp; branches</legend>
+              <div class="form__row">
+                <div class="field">
+                  <label class="field__label" for="set-geofence-radius">Default geofence radius (metres)</label>
+                  <input class="field__input" id="set-geofence-radius" name="default_geofence_radius_m" type="number" min="20" max="60000" step="10" required inputmode="numeric">
+                  <p class="field__hint">Starting radius when a new place is added. Officers must come this close.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-branch-radius">Branch office radius (metres)</label>
+                  <input class="field__input" id="set-branch-radius" name="branch_radius_m" type="number" min="20" max="5000" step="10" required inputmode="numeric">
+                  <p class="field__hint">Within this distance of the branch counts as being at the office.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__group">
+              <legend class="form__legend">Gathering detection</legend>
+              <div class="form__row">
+                <div class="field">
+                  <label class="field__label" for="set-gathering-radius">Gathering radius (metres)</label>
+                  <input class="field__input" id="set-gathering-radius" name="gathering_radius_m" type="number" min="10" max="1000" step="5" required inputmode="numeric">
+                  <p class="field__hint">Officers this close to each other are treated as together.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-gathering-minutes">Gathering time (minutes)</label>
+                  <input class="field__input" id="set-gathering-minutes" name="gathering_min_minutes" type="number" min="1" max="240" step="1" required inputmode="numeric">
+                  <p class="field__hint">How long they must stay together before it is flagged.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="set-gathering-officers">Officers needed for a gathering</label>
+                  <input class="field__input" id="set-gathering-officers" name="gathering_min_officers" type="number" min="2" max="20" step="1" required inputmode="numeric">
+                  <p class="field__hint">Alerts go to the admin, not the branch manager.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="form__group">
+              <legend class="form__legend">Connection</legend>
+              <div class="form__row">
+                <div class="field">
+                  <label class="field__label" for="set-signal-timeout">Signal timeout (minutes)</label>
+                  <input class="field__input" id="set-signal-timeout" name="signal_timeout_minutes" type="number" min="2" max="120" step="1" required inputmode="numeric">
+                  <p class="field__hint">No location for this long raises a "signal lost" alert.</p>
+                </div>
+              </div>
+            </fieldset>
+
+            <p class="form__error" id="settings-error" role="alert" hidden></p>
+            <div class="form__actions">
+              <button class="btn btn--primary" id="settings-save" type="submit">
+                <span class="btn__label">Save settings</span>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <button class="btn" id="settings-reset" type="button">Discard changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Shown when a user opens a view they may not use, or an unknown hash -->
+        <section class="view" id="view-forbidden" data-view="forbidden" aria-labelledby="forbidden-heading" hidden>
+          <div class="empty-state">
+            <h2 class="empty-state__title" id="forbidden-heading">You do not have access to this page</h2>
+            <p class="empty-state__text">Ask an admin if you need it.</p>
+            <a class="btn btn--primary" href="#dashboard">Back to dashboard</a>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============ GLOBAL: toasts ============ -->
+  <div class="toast-stack" id="toast-container" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <!-- ============ DIALOGS ============ -->
+  <dialog class="dialog dialog--sm" id="dlg-confirm" aria-labelledby="confirm-title">
+    <form class="dialog__form" method="dialog">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="confirm-title">Are you sure?</h2>
+      </header>
+      <div class="dialog__body">
+        <p id="confirm-message">This cannot be undone.</p>
+      </div>
+      <footer class="dialog__foot">
+        <button class="btn" type="submit" value="cancel" id="confirm-cancel" data-action="cancel">Cancel</button>
+        <button class="btn btn--danger" type="submit" value="confirm" id="confirm-ok" data-action="confirm">Confirm</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--photo" id="dlg-photo" aria-labelledby="photo-title">
+    <form class="dialog__form" method="dialog">
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="photo-title">Visit photo</h2>
+        <button class="icon-btn" type="submit" value="close" aria-label="Close photo" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <figure class="photo-figure">
+          <img class="photo-figure__img" id="photo-img" alt="Photo taken during the visit" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+          <figcaption class="photo-figure__caption" id="photo-caption"></figcaption>
+        </figure>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlg-customer" aria-labelledby="customer-dialog-title">
+    <form class="dialog__form form" id="customer-form" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="customer-dialog-title">Add customer</h2>
+        <button class="icon-btn" type="button" aria-label="Close" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <input type="hidden" name="id" id="customer-id">
+        <div class="field">
+          <label class="field__label" for="customer-name">Name</label>
+          <input class="field__input" id="customer-name" name="name" type="text" required maxlength="120" autocomplete="off">
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="customer-phone">Phone</label>
+            <input class="field__input" id="customer-phone" name="phone" type="tel" autocomplete="off" inputmode="tel" maxlength="20">
+          </div>
+          <div class="field">
+            <label class="field__label" for="customer-village">Village</label>
+            <input class="field__input" id="customer-village" name="village" type="text" autocomplete="off" maxlength="120">
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="customer-lat">Latitude</label>
+            <input class="field__input" id="customer-lat" name="lat" type="number" step="any" min="-90" max="90" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="field__label" for="customer-lng">Longitude</label>
+            <input class="field__input" id="customer-lng" name="lng" type="number" step="any" min="-180" max="180" inputmode="decimal">
+          </div>
+        </div>
+        <p class="field__hint">Leave the location empty if it has not been captured yet. The field officer can capture it on site.</p>
+        <p class="form__error" id="customer-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-action="close">Cancel</button>
+        <button class="btn btn--primary" type="submit" id="customer-save">
+          <span class="btn__label">Save customer</span>
+          <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlg-user" aria-labelledby="user-dialog-title">
+    <form class="dialog__form form" id="user-form" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="user-dialog-title">Add user</h2>
+        <button class="icon-btn" type="button" aria-label="Close" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <input type="hidden" name="id" id="user-id">
+        <div class="field">
+          <label class="field__label" for="user-full-name">Full name</label>
+          <input class="field__input" id="user-full-name" name="full_name" type="text" required maxlength="120" autocomplete="off">
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="user-email">Email address</label>
+            <input class="field__input" id="user-email" name="email" type="email" required autocomplete="off" inputmode="email">
+          </div>
+          <div class="field" id="user-password-field">
+            <label class="field__label" for="user-password">Temporary password</label>
+            <input class="field__input" id="user-password" name="password" type="password" minlength="8" autocomplete="new-password">
+            <p class="field__hint">At least 8 characters. Ask the person to change it after first sign-in.</p>
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="user-phone">Phone</label>
+            <input class="field__input" id="user-phone" name="phone" type="tel" autocomplete="off" inputmode="tel" maxlength="20">
+          </div>
+          <div class="field">
+            <label class="field__label" for="user-code">Employee code</label>
+            <input class="field__input" id="user-code" name="employee_code" type="text" autocomplete="off" maxlength="30">
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="user-role-select">Role</label>
+            <select class="field__input" id="user-role-select" name="role" required>
+              <option value="field_officer">Field Officer</option>
+              <option value="branch_manager">Branch Manager</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="user-branch">Branch</label>
+            <select class="field__input" id="user-branch" name="branch_id">
+              <option value="">No branch</option>
+            </select>
+          </div>
+        </div>
+        <p class="form__error" id="user-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-action="close">Cancel</button>
+        <button class="btn btn--primary" type="submit" id="user-save">
+          <span class="btn__label">Save user</span>
+          <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" id="dlg-branch" aria-labelledby="branch-dialog-title">
+    <form class="dialog__form form" id="branch-form" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="branch-dialog-title">Add branch</h2>
+        <button class="icon-btn" type="button" aria-label="Close" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <input type="hidden" name="id" id="branch-id">
+        <div class="field">
+          <label class="field__label" for="branch-name">Branch name</label>
+          <input class="field__input" id="branch-name" name="name" type="text" required maxlength="120" autocomplete="off">
+        </div>
+        <div class="field">
+          <label class="field__label" for="branch-address">Address</label>
+          <input class="field__input" id="branch-address" name="address" type="text" maxlength="300" autocomplete="off">
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="branch-lat">Latitude</label>
+            <input class="field__input" id="branch-lat" name="lat" type="number" step="any" min="-90" max="90" required inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="field__label" for="branch-lng">Longitude</label>
+            <input class="field__input" id="branch-lng" name="lng" type="number" step="any" min="-180" max="180" required inputmode="decimal">
+          </div>
+        </div>
+        <div class="map-wrap map-wrap--small">
+          <div class="map" id="branch-map" role="application" aria-label="Pick the branch office on the map. Click or drag the pin."></div>
+        </div>
+        <p class="field__hint">Click the map or drag the pin to set the office location.</p>
+        <p class="form__error" id="branch-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-action="close">Cancel</button>
+        <button class="btn btn--primary" type="submit" id="branch-save">
+          <span class="btn__label">Save branch</span>
+          <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--lg" id="dlg-report" aria-labelledby="report-dialog-title">
+    <div class="dialog__form">
+      <header class="dialog__head">
+        <div>
+          <h2 class="dialog__title" id="report-dialog-title"><span data-field="officer_name">Officer</span> <span class="dialog__sub" data-field="work_date"></span></h2>
+          <p class="dialog__meta"><span data-field="branch_name"></span> <span class="chip chip--score" data-field="efficiency_score" data-severity="info">0</span></p>
+        </div>
+        <button class="icon-btn" type="button" aria-label="Close report" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+
+      <div class="dialog__body" id="report-detail">
+        <div class="kpi-grid kpi-grid--compact" id="report-detail-stats">
+          <article class="kpi-card"><h3 class="kpi-card__label">Duty time</h3><p class="kpi-card__value" data-field="duty_time">0h 0m</p></article>
+          <article class="kpi-card"><h3 class="kpi-card__label">Distance</h3><p class="kpi-card__value" data-field="distance_km">0 km</p></article>
+          <article class="kpi-card"><h3 class="kpi-card__label">Places visited</h3><p class="kpi-card__value" data-field="places">0 / 0</p></article>
+          <article class="kpi-card"><h3 class="kpi-card__label">Centers / villages</h3><p class="kpi-card__value" data-field="centers_villages">0 / 0</p></article>
+          <article class="kpi-card"><h3 class="kpi-card__label">Time at places</h3><p class="kpi-card__value" data-field="time_at_locations">0m</p></article>
+          <article class="kpi-card"><h3 class="kpi-card__label">Travel time</h3><p class="kpi-card__value" data-field="travel_time">0m</p></article>
+        </div>
+
+        <div class="callout" id="report-break-callout" data-severity="warning" role="status" hidden>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <p class="callout__text" data-field="break_message">Break time was over the allowed limit.</p>
+        </div>
+
+        <h3 class="dialog__section">Places</h3>
+        <div class="table-scroll">
+          <table class="data-table data-table--compact" id="report-places-table">
+            <thead>
+              <tr>
+                <th scope="col">Place</th>
+                <th scope="col">Type</th>
+                <th scope="col">Status</th>
+                <th scope="col">Arrived</th>
+                <th scope="col">Left</th>
+                <th scope="col" class="num">Time spent</th>
+                <th scope="col" class="num">From branch</th>
+              </tr>
+            </thead>
+            <tbody id="report-places-body"></tbody>
+          </table>
+        </div>
+        <p class="empty-state empty-state--inline" id="report-places-empty" hidden>No places were assigned.</p>
+
+        <h3 class="dialog__section">Breaks</h3>
+        <div class="table-scroll">
+          <table class="data-table data-table--compact" id="report-breaks-table">
+            <thead>
+              <tr>
+                <th scope="col">Kind</th>
+                <th scope="col">Start</th>
+                <th scope="col">End</th>
+                <th scope="col" class="num">Minutes</th>
+              </tr>
+            </thead>
+            <tbody id="report-breaks-body"></tbody>
+          </table>
+        </div>
+        <p class="empty-state empty-state--inline" id="report-breaks-empty" hidden>No breaks recorded.</p>
+
+        <h3 class="dialog__section">Visits logged</h3>
+        <ul class="list" id="report-visits-list"></ul>
+        <p class="empty-state empty-state--inline" id="report-visits-empty" hidden>No visits were logged.</p>
+      </div>
+
+      <footer class="dialog__foot">
+        <a class="btn" id="report-open-replay" href="#replay" data-action="open-replay">Open route replay</a>
+        <button class="btn btn--primary" type="button" data-action="close">Close</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- ============ TEMPLATES ============ -->
+
+  <!-- generic -->
+  <template id="tpl-option"><option data-field="label" value=""></option></template>
+
+  <template id="tpl-toast">
+    <div class="toast" role="status" data-kind="info">
+      <span class="toast__icon" aria-hidden="true"></span>
+      <div class="toast__body">
+        <p class="toast__title" data-field="title"></p>
+        <p class="toast__message" data-field="message"></p>
+      </div>
+      <button class="icon-btn icon-btn--sm" type="button" data-action="dismiss" aria-label="Dismiss notification">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </template>
+
+  <template id="tpl-error">
+    <div class="empty-state is-error" role="alert">
+      <p class="empty-state__title" data-field="title">Something went wrong</p>
+      <p class="empty-state__text" data-field="message"></p>
+      <button class="btn" type="button" data-action="retry">Try again</button>
+    </div>
+  </template>
+
+  <!-- dashboard -->
+  <template id="tpl-officer-row">
+    <tr class="data-table__row" data-status="off_duty">
+      <th scope="row"><span class="cell-strong" data-field="full_name"></span><span class="cell-sub" data-field="employee_code"></span></th>
+      <td data-field="branch_name"></td>
+      <td><span class="chip chip--status" data-status="off_duty" data-field="status_label">Off duty</span></td>
+      <td data-field="last_seen">-</td>
+      <td><span class="battery" data-field="battery">-</span></td>
+      <td class="num" data-field="distance">0 km</td>
+      <td class="num" data-field="tasks">0 / 0</td>
+      <td class="cell-actions">
+        <button class="btn btn--ghost btn--sm" type="button" data-action="open-live">Live</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-action="open-replay">Replay</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-alert-item">
+    <li class="list__item alert-item" data-severity="warning" data-type="location_off">
+      <span class="alert-item__dot" aria-hidden="true"></span>
+      <div class="alert-item__body">
+        <p class="alert-item__title" data-field="title"></p>
+        <p class="alert-item__meta"><span data-field="officer_name"></span> &middot; <time data-field="created_at"></time></p>
+      </div>
+    </li>
+  </template>
+
+  <!-- live -->
+  <template id="tpl-live-officer-item">
+    <li class="list__item officer-item" data-status="off_duty">
+      <button class="officer-item__btn" type="button" data-action="select">
+        <span class="legend-dot legend-dot--officer" aria-hidden="true"></span>
+        <span class="officer-item__text">
+          <span class="officer-item__name" data-field="full_name"></span>
+          <span class="officer-item__meta"><span data-field="last_seen">-</span> &middot; <span data-field="battery">-</span></span>
+        </span>
+        <span class="chip chip--status" data-status="off_duty" data-field="status_label">Off duty</span>
+      </button>
+    </li>
+  </template>
+
+  <template id="tpl-live-detail">
+    <div class="detail-card__inner" data-type="officer">
+      <header class="detail-card__head">
+        <h3 class="detail-card__title" data-field="title"></h3>
+        <button class="icon-btn icon-btn--sm" type="button" data-action="close" aria-label="Close details">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <p class="detail-card__sub"><span class="chip chip--status" data-status="off_duty" data-field="status_label">Off duty</span> <span data-field="subtitle"></span></p>
+      <dl class="meta-list">
+        <div class="meta-list__row"><dt>Last seen</dt><dd data-field="last_seen">-</dd></div>
+        <div class="meta-list__row"><dt>Battery</dt><dd data-field="battery">-</dd></div>
+        <div class="meta-list__row"><dt>Distance today</dt><dd data-field="distance">-</dd></div>
+        <div class="meta-list__row"><dt>Tasks</dt><dd data-field="tasks">-</dd></div>
+        <div class="meta-list__row"><dt>Phone</dt><dd data-field="phone">-</dd></div>
+      </dl>
+      <div class="detail-card__actions">
+        <button class="btn btn--sm" type="button" data-action="open-replay">Route replay</button>
+        <a class="btn btn--sm" data-action="open-gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>
+      </div>
+    </div>
+  </template>
+
+  <!-- markers (DOM elements handed to MapLibre) -->
+  <template id="tpl-marker-officer">
+    <div class="marker marker--officer" data-status="on_duty" data-type="officer" role="img" aria-label="Field officer">
+      <span class="marker__pulse" aria-hidden="true"></span>
+      <span class="marker__dot" aria-hidden="true"></span>
+      <span class="marker__label" data-field="label"></span>
+    </div>
+  </template>
+  <template id="tpl-marker-manager">
+    <div class="marker marker--manager" data-type="manager" role="img" aria-label="Branch manager">
+      <span class="marker__dot" aria-hidden="true"></span>
+      <span class="marker__label" data-field="label"></span>
+    </div>
+  </template>
+  <template id="tpl-marker-customer">
+    <div class="marker marker--customer" data-type="customer" role="img" aria-label="Customer">
+      <span class="marker__dot" aria-hidden="true"></span>
+      <span class="marker__label" data-field="label"></span>
+    </div>
+  </template>
+  <template id="tpl-marker-task">
+    <div class="marker marker--task" data-type="task" data-status="pending" role="img" aria-label="Assigned place">
+      <span class="marker__dot" aria-hidden="true"></span>
+      <span class="marker__label" data-field="label"></span>
+    </div>
+  </template>
+  <template id="tpl-marker-branch">
+    <div class="marker marker--branch" data-type="branch" role="img" aria-label="Branch office">
+      <span class="marker__dot" aria-hidden="true"></span>
+      <span class="marker__label" data-field="label"></span>
+    </div>
+  </template>
+
+  <!-- popups -->
+  <template id="tpl-popup-officer">
+    <div class="popup popup--officer" data-type="officer">
+      <h4 class="popup__title" data-field="full_name"></h4>
+      <p class="popup__line"><span class="chip chip--status" data-status="on_duty" data-field="status_label">On duty</span></p>
+      <p class="popup__line">Last seen <span data-field="last_seen">-</span></p>
+      <p class="popup__line">Battery <span data-field="battery">-</span></p>
+      <p class="popup__line">Distance today <span data-field="distance">-</span></p>
+      <div class="popup__actions">
+        <button class="btn btn--sm" type="button" data-action="open-replay">Replay</button>
+      </div>
+    </div>
+  </template>
+  <template id="tpl-popup-customer">
+    <div class="popup popup--customer" data-type="customer">
+      <h4 class="popup__title" data-field="name"></h4>
+      <p class="popup__line" data-field="village"></p>
+      <p class="popup__line" data-field="phone"></p>
+      <p class="popup__line">Location captured <span data-field="captured_at">-</span></p>
+      <div class="popup__actions">
+        <a class="btn btn--sm" data-action="open-gmaps" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a>
+      </div>
+    </div>
+  </template>
+  <template id="tpl-popup-branch">
+    <div class="popup popup--branch" data-type="branch">
+      <h4 class="popup__title" data-field="name"></h4>
+      <p class="popup__line" data-field="address"></p>
+      <p class="popup__line">Manager <span data-field="manager_name">-</span></p>
+    </div>
+  </template>
+  <template id="tpl-popup-task">
+    <div class="popup popup--task" data-type="task" data-status="pending">
+      <h4 class="popup__title" data-field="title"></h4>
+      <p class="popup__line"><span data-field="place_name"></span> &middot; <span data-field="place_type"></span></p>
+      <p class="popup__line"><span class="chip chip--status" data-status="pending" data-field="status_label">Pending</span> <span data-field="radius_m"></span> m geofence</p>
+      <p class="popup__line">Arrived <span data-field="arrived_at">-</span> &middot; Left <span data-field="left_at">-</span></p>
+    </div>
+  </template>
+
+  <!-- replay -->
+  <template id="tpl-timeline-item">
+    <li class="timeline__item" data-kind="place_arrive" data-severity="info">
+      <time class="timeline__time" data-field="time"></time>
+      <span class="timeline__dot" aria-hidden="true"></span>
+      <div class="timeline__body">
+        <p class="timeline__title" data-field="title"></p>
+        <p class="timeline__text" data-field="text"></p>
+      </div>
+    </li>
+  </template>
+
+  <!-- tasks -->
+  <template id="tpl-task-row">
+    <tr class="data-table__row" data-status="pending">
+      <td class="num" data-field="sequence">1</td>
+      <th scope="row" data-field="title"></th>
+      <td data-field="place_name"></td>
+      <td><span class="chip chip--type" data-type="center" data-field="place_type">Center</span></td>
+      <td class="num"><span data-field="radius_m">60</span> m</td>
+      <td><span class="chip chip--status" data-status="pending" data-field="status_label">Pending</span></td>
+      <td data-field="arrived_at">-</td>
+      <td data-field="left_at">-</td>
+      <td data-field="time_spent">-</td>
+      <td class="cell-actions">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this location">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--sm icon-btn--danger" type="button" data-action="delete" aria-label="Delete this location">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-place-result">
+    <li class="results__item" role="option" tabindex="-1">
+      <button class="results__btn" type="button" data-action="pick">
+        <span class="results__name" data-field="name"></span>
+        <span class="results__detail" data-field="detail"></span>
+      </button>
+    </li>
+  </template>
+
+  <template id="tpl-place-result-empty">
+    <li class="results__item results__item--empty" role="presentation">
+      <span class="results__detail">No places found. Try a different spelling or paste a Google Maps link.</span>
+    </li>
+  </template>
+
+  <!-- visits -->
+  <template id="tpl-visit-row">
+    <tr class="data-table__row">
+      <td>
+        <button class="thumb" type="button" data-action="view-photo" aria-label="View visit photo">
+          <img class="thumb__img" data-field="photo_url" alt="Visit photo" loading="lazy" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+        </button>
+        <span class="thumb thumb--none" data-field="no_photo" hidden>No photo</span>
+      </td>
+      <td data-field="officer_name"></td>
+      <th scope="row" data-field="person_name"></th>
+      <td data-field="person_phone">-</td>
+      <td><span class="chip chip--type" data-kind="task" data-field="kind_label">Assigned place</span></td>
+      <td data-field="place_label"></td>
+      <td data-field="purpose">-</td>
+      <td class="cell-wrap" data-field="notes">-</td>
+      <td data-field="created_at"></td>
+      <td class="num" data-field="distance_from_branch">-</td>
+      <td><span class="chip chip--status" data-status="visited" data-field="geofence_label">Inside</span></td>
+    </tr>
+  </template>
+
+  <!-- customers -->
+  <template id="tpl-customer-row">
+    <tr class="data-table__row">
+      <th scope="row" data-field="name"></th>
+      <td data-field="phone">-</td>
+      <td data-field="village">-</td>
+      <td><span class="chip" data-status="pending" data-field="captured_label">No</span> <span class="cell-sub" data-field="location_captured_at"></span></td>
+      <td data-field="created_by_name">-</td>
+      <td data-field="created_at"></td>
+      <td class="cell-actions">
+        <button class="btn btn--ghost btn--sm" type="button" data-action="view-map">View on map</button>
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this customer">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--sm icon-btn--danger" type="button" data-action="delete" aria-label="Delete this customer">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <!-- alerts -->
+  <template id="tpl-alert-card">
+    <li class="alert-card" data-severity="warning" data-type="location_off">
+      <header class="alert-card__head">
+        <span class="chip chip--severity" data-severity="warning" data-field="severity_label">Warning</span>
+        <span class="chip chip--type" data-type="location_off" data-field="type_label">Location off</span>
+        <span class="chip chip--audience" data-field="audience_label"></span>
+        <span class="chip chip--status is-success" data-field="resolved_label" hidden>Resolved</span>
+        <time class="alert-card__time" data-field="created_at"></time>
+      </header>
+      <h3 class="alert-card__title" data-field="title"></h3>
+      <p class="alert-card__message" data-field="message"></p>
+      <p class="alert-card__officer">Officer: <span data-field="officer_name">-</span></p>
+      <footer class="alert-card__actions">
+        <button class="btn btn--sm" type="button" data-action="mark-read">Mark read</button>
+        <button class="btn btn--sm" type="button" data-action="view-map">View on map</button>
+      </footer>
+    </li>
+  </template>
+
+  <!-- reports -->
+  <template id="tpl-report-row">
+    <tr class="data-table__row">
+      <th scope="row"><span class="cell-strong" data-field="officer_name"></span><span class="cell-sub" data-field="branch_name"></span></th>
+      <td class="num" data-field="centers_visited">0</td>
+      <td class="num" data-field="villages_visited">0</td>
+      <td class="num" data-field="places">0 / 0</td>
+      <td class="num" data-field="distance">0 km</td>
+      <td class="num" data-field="time_at_locations">0m</td>
+      <td class="num" data-field="travel_time">0m</td>
+      <td class="num" data-field="declared_break">0m</td>
+      <td class="num" data-field="detected_idle">0m</td>
+      <td class="num" data-field="total_break">0m</td>
+      <td class="num" data-field="excess_break" data-severity="info">0m</td>
+      <td class="num" data-field="location_off_count">0</td>
+      <td class="num" data-field="gathering_count">0</td>
+      <td><ul class="chip-row" data-field="flags"></ul></td>
+      <td>
+        <div class="meter" data-severity="info">
+          <meter class="meter__bar" data-field="efficiency_meter" min="0" max="100" value="0">0</meter>
+          <span class="meter__value" data-field="efficiency_score">0</span>
+        </div>
+      </td>
+      <td class="cell-actions"><button class="btn btn--sm" type="button" data-action="details">Details</button></td>
+    </tr>
+  </template>
+
+  <template id="tpl-flag-chip">
+    <li class="chip chip--flag" data-severity="warning" data-kind="long_break" data-field="label"></li>
+  </template>
+
+  <template id="tpl-report-place-row">
+    <tr class="data-table__row" data-status="visited">
+      <th scope="row" data-field="name"></th>
+      <td><span class="chip chip--type" data-type="center" data-field="type_label">Center</span></td>
+      <td><span class="chip chip--status" data-status="visited" data-field="status_label">Visited</span></td>
+      <td data-field="arrived_at">-</td>
+      <td data-field="left_at">-</td>
+      <td class="num" data-field="time_spent">-</td>
+      <td class="num" data-field="distance_from_branch">-</td>
+    </tr>
+  </template>
+
+  <template id="tpl-report-break-row">
+    <tr class="data-table__row" data-kind="declared">
+      <td><span class="chip chip--type" data-kind="declared" data-field="kind_label">Declared</span></td>
+      <td data-field="started_at"></td>
+      <td data-field="ended_at">-</td>
+      <td class="num" data-field="minutes">0</td>
+    </tr>
+  </template>
+
+  <template id="tpl-report-visit-item">
+    <li class="list__item visit-item" data-kind="task">
+      <div class="visit-item__body">
+        <p class="visit-item__title" data-field="person_name"></p>
+        <p class="visit-item__meta"><span data-field="kind_label"></span> &middot; <time data-field="created_at"></time> &middot; <span data-field="distance_from_branch"></span></p>
+      </div>
+      <span class="chip chip--status" data-status="visited" data-field="geofence_label">Inside</span>
+    </li>
+  </template>
+
+  <!-- team -->
+  <template id="tpl-user-row">
+    <tr class="data-table__row">
+      <th scope="row" data-field="full_name"></th>
+      <td data-field="employee_code">-</td>
+      <td><span class="chip chip--role" data-role="field_officer" data-field="role_label">Field Officer</span></td>
+      <td data-field="branch_name">-</td>
+      <td data-field="phone">-</td>
+      <td>
+        <label class="switch">
+          <input class="switch__input" type="checkbox" name="is_active" data-action="toggle-active" checked>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span class="visually-hidden">Active</span>
+        </label>
+      </td>
+      <td class="cell-actions">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this user">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-branch-row">
+    <tr class="data-table__row">
+      <th scope="row" data-field="name"></th>
+      <td data-field="address">-</td>
+      <td data-field="coordinates">-</td>
+      <td data-field="manager_name">-</td>
+      <td class="cell-actions">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this branch">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <!-- ============ SCRIPTS ============ -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,778 @@
+/* Maps: live and replay layouts, map frame, toolbar, legend, markers, MapLibre popups and controls, replay player. */
+
+/* =========================================================
+   Live view: map fills the remaining viewport beside the panel
+   ========================================================= */
+.live {
+  flex: 1 1 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-panel-w);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--sp-4);
+  min-height: 540px;
+}
+
+.live > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.live__map-wrap .map {
+  flex: 1 1 auto;
+  min-height: var(--map-min-h);
+}
+
+.live__panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.live__panel .list {
+  margin: 0 calc(-1 * var(--sp-2));
+}
+
+/* =========================================================
+   Replay view
+   ========================================================= */
+.replay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--replay-side-w);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.replay > * {
+  min-width: 0;
+}
+
+.replay__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+.replay__main .map {
+  height: clamp(360px, calc(100dvh - 400px), 760px);
+}
+
+.replay__side {
+  max-height: calc(clamp(360px, calc(100dvh - 400px), 760px) + 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 1099px) {
+  .replay {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .replay__side {
+    max-height: 420px;
+  }
+}
+
+@media (max-width: 959px) {
+  .live {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    min-height: 0;
+  }
+
+  .live__map-wrap .map {
+    flex: none;
+    height: 58vh;
+    height: 58dvh;
+  }
+
+  .live__panel {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 599px) {
+  .replay__main .map {
+    height: 52vh;
+    height: 52dvh;
+    min-height: 300px;
+  }
+}
+
+/* =========================================================
+   Map frame
+   ========================================================= */
+.map-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.map {
+  position: relative;
+  width: 100%;
+  min-height: var(--map-min-h);
+  background: var(--c-map-bg);
+}
+
+.map:focus-visible {
+  outline-offset: -3px;
+}
+
+.map-wrap--small {
+  box-shadow: none;
+}
+
+.map-wrap--small .map {
+  height: var(--map-small-h);
+  min-height: 0;
+}
+
+/* Loading overlay covers the map */
+.map-wrap > .placeholder,
+.map-wrap__loading {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-map-overlay);
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  background: var(--c-scrim);
+  font-weight: var(--fw-medium);
+}
+
+.map-wrap > .placeholder.is-loading,
+.map-wrap__loading.is-loading {
+  background: var(--c-scrim);
+  animation: none;
+}
+
+/* ---- Toolbar above the live map ---- */
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex: none;
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface);
+}
+
+.map-toolbar__buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* ---- Layer toggles ---- */
+.layer-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.toggle__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.toggle__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h-sm);
+  padding: 0 var(--sp-3) 0 var(--sp-2);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-pill);
+  background: var(--c-surface);
+  color: var(--c-text-3);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.toggle__label .legend-dot {
+  opacity: 0.35;
+  transition: opacity var(--dur-fast) var(--ease);
+}
+
+.toggle:hover .toggle__label {
+  border-color: var(--c-neutral-solid);
+}
+
+.toggle__input:checked + .toggle__label {
+  background: var(--c-brand-softer);
+  border-color: var(--c-brand);
+  color: var(--c-text);
+}
+
+.toggle__input:checked + .toggle__label .legend-dot {
+  opacity: 1;
+}
+
+.toggle__input:focus-visible + .toggle__label {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.toggle__input:disabled + .toggle__label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---- Legend ---- */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  flex: none;
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--c-border);
+  background: var(--c-surface);
+  color: var(--c-text-2);
+  font-size: var(--fs-xs);
+  list-style: none;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 2px solid var(--c-marker-ring);
+  border-radius: 50%;
+  background: var(--c-neutral-solid);
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+}
+
+.legend-dot--officer { background: var(--c-officer); }
+.legend-dot--manager { background: var(--c-manager); }
+.legend-dot--customer { background: var(--c-customer); box-shadow: 0 0 0 1px rgba(113, 63, 18, 0.45); }
+
+.legend-dot--task {
+  width: 10px;
+  height: 10px;
+  margin: 0 1px;
+  border-radius: 2px;
+  border-color: var(--c-task);
+  background: var(--c-surface);
+  transform: rotate(45deg);
+}
+
+/* =========================================================
+   Markers (DOM nodes positioned by MapLibre).
+   The root is never given position/transform/top/left: MapLibre owns those.
+   The root only gets a size so the default "center" anchor lands on the dot.
+   ========================================================= */
+.marker {
+  --m-size: 18px;
+  --m-color: var(--c-officer);
+  width: var(--m-size);
+  height: var(--m-size);
+  cursor: pointer;
+}
+
+.marker__dot {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border: 2px solid var(--c-marker-ring);
+  border-radius: 50%;
+  background: var(--m-color);
+  box-shadow: var(--shadow-marker);
+  transition: transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+
+.marker:hover .marker__dot {
+  transform: scale(1.15);
+}
+
+.marker__pulse {
+  position: absolute;
+  inset: 0;
+  display: none;
+  border-radius: 50%;
+  background: var(--m-color);
+  pointer-events: none;
+}
+
+.marker__label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 1px 6px;
+  border-radius: var(--r-sm);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--c-text);
+  font-size: 11px;
+  font-weight: var(--fw-semibold);
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: var(--shadow-marker);
+  pointer-events: none;
+}
+
+.marker__label:empty {
+  display: none;
+}
+
+/* Field officer: blue dot, pulse while on duty */
+.marker--officer {
+  --m-size: 18px;
+  --m-color: var(--c-officer);
+}
+
+.marker--officer[data-status="on_duty"] .marker__pulse {
+  display: block;
+  animation: pulse-ring 2s var(--ease) infinite;
+}
+
+.marker--officer[data-status="on_break"] .marker__dot {
+  box-shadow: 0 0 0 2px var(--c-warn-solid), var(--shadow-marker);
+}
+
+.marker--officer[data-status="location_off"] .marker__dot,
+.marker--officer[data-status="signal_lost"] .marker__dot {
+  box-shadow: 0 0 0 2px var(--c-danger-solid), var(--shadow-marker);
+}
+
+.marker--officer[data-status="off_duty"] .marker__dot {
+  opacity: 0.7;
+}
+
+/* Branch manager: red dot */
+.marker--manager {
+  --m-size: 18px;
+  --m-color: var(--c-manager);
+}
+
+/* Customer: yellow dot, smaller; label on hover/selection only to avoid clutter */
+.marker--customer {
+  --m-size: 14px;
+  --m-color: var(--c-customer);
+}
+
+.marker--customer .marker__dot {
+  box-shadow: 0 0 0 1px rgba(113, 63, 18, 0.5), var(--shadow-marker);
+}
+
+.marker--customer .marker__label,
+.marker--task .marker__label {
+  display: none;
+}
+
+.marker--customer:hover .marker__label:not(:empty),
+.marker--customer.is-selected .marker__label:not(:empty),
+.marker--customer.is-active .marker__label:not(:empty),
+.marker--task:hover .marker__label:not(:empty),
+.marker--task.is-selected .marker__label:not(:empty),
+.marker--task.is-active .marker__label:not(:empty) {
+  display: block;
+}
+
+/* Assigned place / geofence centre: white diamond with a status-coloured edge */
+.marker--task {
+  --m-size: 16px;
+  --m-color: var(--c-task);
+}
+
+.marker--task .marker__dot {
+  border: 3px solid var(--m-color);
+  border-radius: 3px;
+  background: var(--c-surface);
+  transform: rotate(45deg);
+}
+
+.marker--task:hover .marker__dot {
+  transform: rotate(45deg) scale(1.15);
+}
+
+.marker--task[data-status="visited"] { --m-color: var(--c-ok-solid); }
+.marker--task[data-status="missed"] { --m-color: var(--c-danger-strong); }
+
+.marker--task[data-status="visited"] .marker__dot {
+  background: var(--c-ok-bg);
+}
+
+.marker--task[data-status="missed"] .marker__dot {
+  background: var(--c-danger-bg);
+}
+
+/* Branch office: dark rounded square with a small inner mark */
+.marker--branch {
+  --m-size: 22px;
+  --m-color: var(--c-branch);
+}
+
+.marker--branch .marker__dot {
+  border-radius: var(--r-md);
+}
+
+.marker--branch .marker__dot::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 2px solid var(--c-marker-ring);
+  border-bottom-width: 0;
+  border-radius: 2px 2px 0 0;
+}
+
+/* Stale (last fix is old): faded, no pulse */
+.marker.is-stale .marker__dot {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.marker.is-stale .marker__pulse {
+  display: none;
+}
+
+.marker.is-stale .marker__label {
+  color: var(--c-text-3);
+}
+
+/* Stacking: people sit above places, so a customer or officer standing at an
+   assigned place is never hidden behind its geofence marker. */
+.marker--task { z-index: 1; }
+.marker--branch { z-index: 2; }
+.marker--customer { z-index: 3; }
+.marker--manager { z-index: 4; }
+.marker--officer { z-index: 5; }
+
+/* Selected */
+.marker.is-selected,
+.marker.is-active {
+  z-index: 6;
+}
+
+.marker.is-selected .marker__dot,
+.marker.is-active .marker__dot {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 3px var(--c-brand-strong), var(--shadow-marker);
+}
+
+.marker--task.is-selected .marker__dot,
+.marker--task.is-active .marker__dot {
+  transform: rotate(45deg) scale(1.35);
+}
+
+.marker:focus-visible {
+  outline: none;
+}
+
+.marker:focus-visible .marker__dot {
+  box-shadow: 0 0 0 3px var(--c-focus), var(--shadow-marker);
+}
+
+/* =========================================================
+   MapLibre popups & controls
+   ========================================================= */
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+.maplibregl-popup {
+  z-index: 7;
+}
+
+.maplibregl-popup-content {
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-lg);
+  background: var(--c-surface);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-base);
+}
+
+.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--c-surface);
+}
+
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--c-surface);
+}
+
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--c-surface);
+}
+
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--c-surface);
+}
+
+.maplibregl-popup-close-button {
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--r-md);
+  color: var(--c-text-2);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.maplibregl-popup-close-button:hover {
+  background: var(--c-surface-3);
+  color: var(--c-text);
+}
+
+.maplibregl-popup-close-button:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 0;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+}
+
+.maplibregl-ctrl-group button:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.maplibregl-ctrl-attrib {
+  font-size: 11px;
+}
+
+/* ---- Popup content (cloned from templates) ---- */
+.popup {
+  --popup-accent: var(--c-officer);
+  min-width: 200px;
+  max-width: 260px;
+  padding-left: var(--sp-3);
+  border-left: 3px solid var(--popup-accent);
+}
+
+.popup--customer { --popup-accent: var(--c-customer); }
+.popup--branch { --popup-accent: var(--c-branch); }
+.popup--task { --popup-accent: var(--c-task); }
+.popup--task[data-status="visited"] { --popup-accent: var(--c-ok-solid); }
+.popup--task[data-status="missed"] { --popup-accent: var(--c-danger-strong); }
+.popup[data-type="manager"] { --popup-accent: var(--c-manager); }
+
+.popup__title {
+  margin: 0 var(--sp-6) var(--sp-1) 0;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  overflow-wrap: anywhere;
+}
+
+.popup__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: var(--c-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.popup__line:empty {
+  display: none;
+}
+
+.popup__line > span[data-field] {
+  color: var(--c-text);
+  font-weight: var(--fw-semibold);
+}
+
+.popup__line > .chip {
+  font-weight: var(--fw-semibold);
+}
+
+.popup__actions {
+  display: flex;
+  gap: 6px;
+  margin-top: var(--sp-3);
+}
+
+/* =========================================================
+   Replay player
+   ========================================================= */
+.player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-xs);
+}
+
+.player__buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.player__timeline {
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+
+.player__readout {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+}
+
+.player__time {
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.player__distance {
+  color: var(--c-text-2);
+  font-size: var(--fs-sm);
+}
+
+.player__distance > span {
+  color: var(--c-text);
+  font-weight: var(--fw-semibold);
+}
+
+.player__label {
+  display: inline-block;
+  min-width: 64px;
+  color: var(--c-text-3);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+
+.player .field--inline .field__input {
+  height: var(--control-h-sm);
+  font-size: var(--fs-sm);
+}
+
+.player.is-loading,
+.player[aria-busy="true"] {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@media (max-width: 599px) {
+  .player__timeline {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
+/* ---- Range slider (WebKit + Firefox) ---- */
+.slider {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slider:focus {
+  outline: none;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-surface-3);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 3px solid var(--c-surface);
+  border-radius: 50%;
+  background: var(--c-brand);
+  box-shadow: 0 0 0 1px var(--c-brand), var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.slider:hover::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--c-brand), 0 0 0 5px var(--c-focus-ring);
+}
+
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-surface-3);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+
+.slider::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-brand);
+}
+
+.slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 3px solid var(--c-surface);
+  border-radius: 50%;
+  background: var(--c-brand);
+  box-shadow: 0 0 0 1px var(--c-brand), var(--shadow-sm);
+}
+
+.slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 1px var(--c-brand), 0 0 0 5px var(--c-focus-ring);
+}
+
+.slider:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

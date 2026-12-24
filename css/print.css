@@ -1,0 +1,262 @@
+/* Print: the Reports view and the report detail dialog, black on white.
+   !important is used here only to beat screen layout rules for paper. */
+@page {
+  size: A4 landscape;
+  margin: 12mm;
+}
+
+@media print {
+  :root {
+    --c-bg: #ffffff;
+    --c-surface: #ffffff;
+    --c-surface-2: #ffffff;
+    --c-text: #000000;
+    --c-text-2: #000000;
+    --c-text-3: #333333;
+    --c-border: #999999;
+  }
+
+  html,
+  body,
+  .page--app {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 10pt;
+  }
+
+  /* Chrome, controls and anything interactive */
+  .sidebar,
+  .sidebar-backdrop,
+  .topbar,
+  .toolbar,
+  .splash,
+  .toast-stack,
+  .placeholder,
+  .map-wrap,
+  .map-toolbar,
+  .legend,
+  .player,
+  .btn,
+  .icon-btn,
+  .cell-actions,
+  .data-table th:has(> .visually-hidden:only-child),
+  .dialog__foot,
+  .maplibregl-popup {
+    display: none !important;
+  }
+
+  .app,
+  .app__main,
+  .content {
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .view {
+    display: block !important;
+    animation: none !important;
+  }
+
+  .view > * + *,
+  .view__body > * + * {
+    margin-top: 6mm;
+  }
+
+  .view__title {
+    font-size: 16pt;
+  }
+
+  .view__sub {
+    color: #333333 !important;
+  }
+
+  /* When a dialog is open, print only the dialog */
+  body:has(dialog[open]) .app {
+    display: none !important;
+  }
+
+  .dialog[open] {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    animation: none !important;
+  }
+
+  .dialog::backdrop {
+    display: none !important;
+    background: transparent !important;
+  }
+
+  .dialog__form,
+  .dialog__body {
+    display: block !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+
+  .dialog__head {
+    padding: 0 0 4mm !important;
+    border-bottom: 1pt solid #000000 !important;
+  }
+
+  .dialog__body > * + * {
+    margin-top: 4mm;
+  }
+
+  .dialog__section {
+    margin: 6mm 0 2mm !important;
+    break-after: avoid;
+  }
+
+  /* Surfaces flatten to plain paper */
+  .card,
+  .panel,
+  .kpi-card,
+  .alert-card,
+  .detail-card,
+  .callout {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border: 1pt solid #999999 !important;
+    break-inside: avoid;
+  }
+
+  .kpi-card::before,
+  .alert-card::before {
+    display: none !important;
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 3mm !important;
+  }
+
+  .kpi-grid--compact {
+    grid-template-columns: repeat(7, 1fr) !important;
+  }
+
+  .kpi-card {
+    padding: 2mm 3mm !important;
+  }
+
+  .kpi-card__value {
+    font-size: 13pt !important;
+  }
+
+  .callout {
+    border: 1.5pt solid #000000 !important;
+    border-left-width: 4pt !important;
+    color: #000000 !important;
+  }
+
+  .callout__text::before {
+    content: "Attention: ";
+  }
+
+  /* Tables */
+  .table-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
+  }
+
+  .data-table,
+  .data-table--wide {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 8.5pt;
+  }
+
+  .data-table thead {
+    display: table-header-group;
+  }
+
+  .data-table tfoot {
+    display: table-footer-group;
+  }
+
+  .data-table tr {
+    break-inside: avoid;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 1.5mm 2mm !important;
+    border-bottom: 0.5pt solid #999999 !important;
+    white-space: normal !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .data-table thead th {
+    position: static !important;
+    border-bottom: 1pt solid #000000 !important;
+    font-weight: 700;
+  }
+
+  .data-table td[data-severity="warning"],
+  .data-table td[data-severity="critical"] {
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  /* Chips and meters become outlined text */
+  .chip {
+    border: 0.75pt solid #000000 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+    padding: 0 1.5mm !important;
+  }
+
+  .chip--status::before {
+    background: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  .meter__bar {
+    display: none !important;
+  }
+
+  .meter__value {
+    color: #000000 !important;
+  }
+
+  .meter__value::after {
+    content: "/100";
+    font-weight: 400;
+  }
+
+  .empty-state {
+    padding: 4mm 0 !important;
+  }
+
+  .thumb__img {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .list__item,
+  .visit-item {
+    break-inside: avoid;
+  }
+
+  a {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+}

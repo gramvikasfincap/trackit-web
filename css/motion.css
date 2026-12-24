@@ -1,0 +1,62 @@
+/* Reduced motion: switch off decorative animation and transitions.
+   Spinners keep turning (slowly) because they carry meaning. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur: 0ms;
+    --dur-slow: 0ms;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  .login__card,
+  .view,
+  .sidebar-backdrop,
+  .results,
+  .alert-card,
+  .detail-card,
+  .toast,
+  .dialog[open],
+  .dialog[open]::backdrop {
+    animation: none;
+  }
+
+  .marker--officer[data-status="on_duty"] .marker__pulse {
+    animation: none;
+    transform: scale(1.8);
+    opacity: 0.18;
+  }
+
+  .placeholder.is-loading,
+  .kpi-card.is-loading .kpi-card__value,
+  .kpi-card__value.is-loading {
+    animation: none;
+  }
+
+  .conn[data-status="off"] .conn__dot,
+  .conn[data-status="connecting"] .conn__dot,
+  .conn.is-loading .conn__dot {
+    animation: none;
+  }
+
+  .btn__spinner,
+  .placeholder__spinner,
+  .splash__spinner {
+    animation-duration: 2.4s;
+  }
+
+  .sidebar,
+  .sidebar.is-open {
+    transition: none;
+  }
+
+  .marker:hover .marker__dot {
+    transform: none;
+  }
+
+  .marker--task:hover .marker__dot {
+    transform: rotate(45deg);
+  }
+}
