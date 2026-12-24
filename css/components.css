@@ -2359,3 +2359,28 @@ button.thumb:hover {
   background: var(--c-surface-3);
   color: var(--c-text-2);
 }
+
+/* Fencing master: who a fence is for */
+.chip--scope[data-scope="branch"] {
+  --tone-fg: var(--c-info-fg);
+  --tone-bg: var(--c-info-bg);
+  --tone-border: var(--c-info-border);
+}
+
+.chip--scope[data-scope="staff"] {
+  --tone-fg: #115e59;
+  --tone-bg: var(--c-teal-soft);
+  --tone-border: #5eead4;
+}
+
+.chip--scope[data-scope="customer"] {
+  --tone-fg: #713f12;
+  --tone-bg: #fefce8;
+  --tone-border: #fde047;
+}
+
+.chip--type[data-kind="meeting"] {
+  --tone-fg: #5b21b6;
+  --tone-bg: #f3e8ff;
+  --tone-border: #d8b4fe;
+}

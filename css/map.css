@@ -279,6 +279,11 @@
 .legend-dot--manager { background: var(--c-manager); }
 .legend-dot--customer { background: var(--c-customer); box-shadow: 0 0 0 1px rgba(113, 63, 18, 0.45); }
 
+.legend-dot--fence {
+  border-color: var(--c-info-solid);
+  background: var(--c-info-bg);
+}
+
 .legend-dot--task {
   width: 10px;
   height: 10px;

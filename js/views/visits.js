@@ -5,7 +5,7 @@ import * as store from '../store.js';
 import { state } from '../store.js';
 import { supabase, must, fetchAll } from '../lib/supabase.js';
 import { $, clone, fill, field, show, fillSelect, onAction, withBusy, showError, frameBatch, openDialog } from '../lib/dom.js';
-import { formatDateTime, isDateString } from '../lib/tz.js';
+import { formatDateTime, formatShortDate, isDateString } from '../lib/tz.js';
 import { formatDistance, labelFor, VISIT_KIND_LABELS } from '../lib/format.js';
 import { officerOptions } from './shared.js';
 
@@ -19,6 +19,7 @@ let visits = [];
 const signed = new Map();
 let filterDate = '';
 let filterOfficer = '';
+let filterKind = '';
 let loadSeq = 0;
 let off = null;
 const rowIds = new WeakMap();
@@ -39,8 +40,20 @@ async function signPaths(paths) {
   }
 }
 
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 });
+
+/** "Existing · Met: Spouse · Interest: Gold loan" for a customer meeting. */
+function meetingDetails(v) {
+  const parts = [];
+  if (v.customer_type) parts.push(`${v.customer_type} customer`);
+  if (v.met_with) parts.push(`Met: ${v.met_with}`);
+  if (v.product_interest) parts.push(`Interest: ${v.product_interest}`);
+  if (v.address) parts.push(v.address);
+  return parts.join(' · ');
+}
+
 function placeLabel(v) {
-  if (v.kind === 'customer') {
+  if (v.kind === 'customer' || v.kind === 'meeting') {
     const c = v.customer;
     return c ? [c.name, c.village].filter(Boolean).join(', ') : 'Customer';
   }
@@ -56,7 +69,7 @@ function geofence(v) {
 
 function renderRows() {
   const tz = store.tz();
-  const rows = visits.filter((v) => store.inFilter(v.branch_id));
+  const rows = visits.filter((v) => store.inFilter(v.branch_id) && (!filterKind || v.kind === filterKind));
   $('visits-body').replaceChildren(...rows.map((v) => {
     const tr = clone('tpl-visit-row');
     const g = geofence(v);
@@ -67,7 +80,12 @@ function renderRows() {
       person_phone: v.person_phone || null,
       kind_label: { text: labelFor(VISIT_KIND_LABELS, v.kind), attrs: { 'data-kind': v.kind } },
       place_label: placeLabel(v),
+      person_email: { text: v.person_email || '' },
       purpose: v.purpose || null,
+      outcome: v.outcome || null,
+      meeting_details: meetingDetails(v) || null,
+      next_follow_up: v.next_follow_up ? formatShortDate(v.next_follow_up) : null,
+      amount: v.amount === null || v.amount === undefined ? null : rupees.format(Number(v.amount)),
       notes: v.notes || null,
       created_at: formatDateTime(v.created_at, tz),
       distance_from_branch: formatDistance(v.distance_from_branch_m),
@@ -149,6 +167,7 @@ export default {
       ev.preventDefault();
       filterDate = dateInput.value;
       filterOfficer = /** @type {HTMLSelectElement} */ ($('visits-officer')).value;
+      filterKind = /** @type {HTMLSelectElement} */ ($('visits-kind')).value;
       withBusy(/** @type {HTMLButtonElement} */ ($('visits-apply')), load).catch(showError);
     });
     onAction($('visits-body'), async (action, el) => {

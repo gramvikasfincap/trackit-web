@@ -1,5 +1,5 @@
-// Staff & Masters: staff (employee) master, branch master, region master and
-// role master. An admin edits the masters directly (RLS allows it) and creates
+// Staff & Masters: staff (employee) master, branch master, region master, role
+// master and fencing master. An admin edits the masters directly (RLS allows it) and creates
 // staff logins through the admin-users edge function (needs the service role).
 // Branch managers see their own branch and team read-only.
 
@@ -10,19 +10,29 @@ import {
   $, clone, fill, show, fillSelect, onAction, withBusy, setFormError, markInvalid, clearInvalid,
   toast, showError, frameBatch, openDialog, confirmDialog, debounce,
 } from '../lib/dom.js';
-import { createMap, whenReady, makeMarker } from '../lib/map.js';
-import { isLat, isLng } from '../lib/geo.js';
-import { ROLE_LABELS, labelFor } from '../lib/format.js';
+import { createMap, whenReady, makeMarker, setGeoJson, addGeofenceLayers, fitTo } from '../lib/map.js';
+import { isLat, isLng, circleFeature } from '../lib/geo.js';
+import { ROLE_LABELS, FENCE_SCOPE_LABELS, labelFor, formatCoords } from '../lib/format.js';
 import { errorMessage, AppError } from '../lib/errors.js';
 import { toCsv } from '../lib/csv.js';
 import { stateOptions } from '../lib/india.js';
 import { branchOptions, numberValue } from './shared.js';
 
-const TABS = ['staff', 'branches', 'regions', 'roles'];
+const TABS = ['staff', 'branches', 'regions', 'roles', 'fences'];
+const FENCE_PREVIEW = 'fence-preview';
+const FENCE_DEFAULT_RADIUS = { branch: 10000, staff: 5000, customer: 100 };
+const FENCE_TARGET_LABEL = { branch: 'Branch', staff: 'Staff member', customer: 'Customer' };
+const FENCE_RADIUS_HINT = {
+  branch: 'How far from the centre staff of this branch may go, for example 10000 for 10 km.',
+  staff: 'How far from the centre this person may go, for example 5000 for 5 km.',
+  customer: 'How close a visit must be recorded, for example 100.',
+};
 
 let off = null;
 let branchMap = null;
 let branchPin = null;
+let fenceMap = null;
+let fenceMapReady = false;
 let activeTab = 'staff';
 let staffQuery = '';
 let staffRole = '';
@@ -30,6 +40,7 @@ const userIds = new WeakMap();
 const branchIds = new WeakMap();
 const regionIds = new WeakMap();
 const roleIds = new WeakMap();
+const fenceIds = new WeakMap();
 const render = frameBatch(renderAll);
 
 const admin = () => state.me.role === 'admin';
@@ -168,7 +179,32 @@ function renderAll() {
     return tr;
   }));
 
+  // ---- Fencing master ----
+  const scopeFilter = select('fence-scope-filter').value;
+  const allFences = [...state.fences.values()].filter((f) => (isAdmin ? store.inFilter(f.branch_id) : true));
+  const fences = allFences
+    .filter((f) => !scopeFilter || f.scope === scopeFilter)
+    .map((f) => ({ f, target: fenceTarget(f) }))
+    .sort((a, b) => a.f.scope.localeCompare(b.f.scope) || a.target.name.localeCompare(b.target.name));
+  $('fences-body').replaceChildren(...fences.map(({ f, target }) => {
+    const tr = clone('tpl-fence-row');
+    fill(tr, {
+      scope_label: { text: labelFor(FENCE_SCOPE_LABELS, f.scope), attrs: { 'data-scope': f.scope } },
+      target_name: { text: target.name },
+      target_sub: { text: target.sub },
+      name: f.name || null,
+      radius: formatRadius(f.radius_m),
+      centre: formatCoords(f.lat, f.lng),
+    });
+    setStatus(tr, f.is_active !== false);
+    for (const btn of tr.querySelectorAll('[data-action]')) btn.hidden = !isAdmin;
+    fenceIds.set(tr, f.id);
+    return tr;
+  }));
+  show($('fences-empty'), fences.length === 0);
+
   fill($('masters-tabs'), {
+    count_fences: String(allFences.length),
     count_staff: String(visibleStaff().length),
     count_branches: String(branches.length),
     count_regions: String(regions.length),
@@ -671,6 +707,192 @@ async function deleteRole(r) {
 }
 
 // ---------------------------------------------------------------------------
+// Fencing master
+// ---------------------------------------------------------------------------
+
+function formatRadius(m) {
+  const n = Number(m) || 0;
+  return n >= 1000 ? `${Number((n / 1000).toFixed(2))} km` : `${n} m`;
+}
+
+/** Who or what a fence is for, as shown in the list. */
+function fenceTarget(f) {
+  if (f.scope === 'branch') {
+    const b = state.branches.get(f.branch_id);
+    return { name: b ? b.name : 'Branch', sub: b && b.code ? b.code : '' };
+  }
+  if (f.scope === 'staff') {
+    const p = state.profiles.get(f.officer_id);
+    return {
+      name: p ? p.full_name : 'Staff member',
+      sub: [p && p.employee_code, f.branch_id ? store.branchName(f.branch_id) : ''].filter(Boolean).join(' · '),
+    };
+  }
+  const c = state.customers.get(f.customer_id);
+  return { name: c ? c.name : 'Customer', sub: c && c.village ? c.village : '' };
+}
+
+function fenceTargetOptions(scope) {
+  if (scope === 'branch') {
+    return [...state.branches.values()].sort(byName)
+      .map((b) => ({ value: b.id, label: b.code ? `${b.name} (${b.code})` : b.name }));
+  }
+  if (scope === 'staff') {
+    return store.fieldOfficers({ ignoreFilter: true }).map((p) => ({
+      value: p.id,
+      label: [p.full_name, p.employee_code ? `(${p.employee_code})` : '', '-', store.branchName(p.branch_id)].filter(Boolean).join(' '),
+    }));
+  }
+  return [...state.customers.values()].sort(byName)
+    .map((c) => ({ value: c.id, label: [c.name, c.village].filter(Boolean).join(', ') }));
+}
+
+/** Where a new fence starts: the branch office, the officer's branch office, or the customer's captured spot. */
+function fenceTargetPoint(scope, targetId) {
+  let lat = null; let lng = null;
+  if (scope === 'branch') ({ lat, lng } = state.branches.get(targetId) || {});
+  if (scope === 'staff') ({ lat, lng } = state.branches.get(state.profiles.get(targetId)?.branch_id) || {});
+  if (scope === 'customer') ({ lat, lng } = state.customers.get(targetId) || {});
+  return isLat(lat) && isLng(lng) && lat !== null && lng !== null ? { lat, lng } : null;
+}
+
+function fencePoint() {
+  const lat = numberValue(input('fence-lat'));
+  const lng = numberValue(input('fence-lng'));
+  return isLat(lat) && isLng(lng) ? { lat, lng } : null;
+}
+
+function fenceRadius() {
+  const r = numberValue(input('fence-radius'));
+  return Number.isFinite(r) && r >= 20 && r <= 200000 ? Math.round(r) : null;
+}
+
+/** Redraws the circle; with fit, moves the map so the whole fence shows. */
+function drawFence(fit) {
+  if (!fenceMap || !fenceMapReady) return;
+  const p = fencePoint();
+  const r = fenceRadius();
+  setGeoJson(fenceMap, FENCE_PREVIEW, {
+    type: 'FeatureCollection',
+    features: p && r ? [circleFeature(p.lat, p.lng, r, { status: 'preview' })] : [],
+  });
+  if (fit && p && r) {
+    const dLat = r / 111320;
+    const dLng = r / (111320 * Math.max(Math.cos((p.lat * Math.PI) / 180), 0.1));
+    fitTo(fenceMap, [[p.lng - dLng, p.lat - dLat], [p.lng + dLng, p.lat + dLat]], { maxZoom: 17, padding: 30, animate: false });
+  }
+}
+
+function setFencePoint(lat, lng, fit) {
+  input('fence-lat').value = lat.toFixed(6);
+  input('fence-lng').value = lng.toFixed(6);
+  markInvalid($('fence-lat'), false);
+  markInvalid($('fence-lng'), false);
+  drawFence(fit);
+}
+
+function applyFenceScope(scope, keepTarget) {
+  $('fence-target-label').textContent = FENCE_TARGET_LABEL[scope];
+  $('fence-radius-hint').textContent = FENCE_RADIUS_HINT[scope];
+  const target = select('fence-target');
+  const previous = target.value;
+  fillSelect(target, fenceTargetOptions(scope));
+  target.value = keepTarget && [...target.options].some((o) => o.value === previous) ? previous : '';
+}
+
+function openFence(f) {
+  const form = /** @type {HTMLFormElement} */ ($('fence-form'));
+  form.reset();
+  clearInvalid(form);
+  setFormError($('fence-error'), '');
+  $('fence-dialog-title').textContent = f ? 'Edit fence' : 'Add fence';
+  input('fence-id').value = f ? f.id : '';
+  const scope = f ? f.scope : (select('fence-scope-filter').value || 'branch');
+  select('fence-scope').value = scope;
+  applyFenceScope(scope, false);
+  // What a fence is for cannot change once it exists.
+  select('fence-scope').disabled = Boolean(f);
+  select('fence-target').disabled = Boolean(f);
+  if (f) {
+    select('fence-target').value = f.scope === 'branch' ? f.branch_id : (f.scope === 'staff' ? f.officer_id : f.customer_id);
+    input('fence-name').value = f.name || '';
+    input('fence-radius').value = String(f.radius_m);
+    input('fence-lat').value = String(f.lat);
+    input('fence-lng').value = String(f.lng);
+    input('fence-active').checked = f.is_active !== false;
+  } else {
+    input('fence-radius').value = String(FENCE_DEFAULT_RADIUS[scope]);
+  }
+  openDialog($('dlg-fence'));
+  if (!fenceMap) {
+    fenceMap = createMap($('fence-map'));
+    whenReady(fenceMap).then(() => {
+      addGeofenceLayers(fenceMap, FENCE_PREVIEW);
+      fenceMapReady = true;
+      fenceMap.on('click', (e) => setFencePoint(e.lngLat.lat, e.lngLat.lng, false));
+      drawFence(true);
+    });
+  }
+  requestAnimationFrame(() => {
+    fenceMap.resize();
+    drawFence(true);
+  });
+  (f ? $('fence-name') : $('fence-target')).focus();
+}
+
+async function saveFence() {
+  const err = $('fence-error');
+  setFormError(err, '');
+  clearInvalid(/** @type {HTMLFormElement} */ ($('fence-form')));
+  const id = input('fence-id').value;
+  const scope = select('fence-scope').value;
+  const targetEl = select('fence-target');
+  const targetId = targetEl.value;
+  const p = fencePoint();
+  const radius_m = fenceRadius();
+  const problems = [];
+  if (!targetId) { problems.push(`the ${FENCE_TARGET_LABEL[scope].toLowerCase()}`); markInvalid(targetEl, true); }
+  if (!radius_m) { problems.push('a radius between 20 and 200000 metres'); markInvalid($('fence-radius'), true); }
+  if (!p) {
+    problems.push('the centre (click the map or enter latitude and longitude)');
+    markInvalid($('fence-lat'), !isLat(numberValue(input('fence-lat'))));
+    markInvalid($('fence-lng'), !isLng(numberValue(input('fence-lng'))));
+  }
+  if (problems.length) {
+    setFormError(err, `Please enter ${problems.join(', ')}.`);
+    return;
+  }
+  const key = scope === 'branch' ? 'branch_id' : (scope === 'staff' ? 'officer_id' : 'customer_id');
+  if (!id && [...state.fences.values()].some((x) => x.scope === scope && x[key] === targetId)) {
+    markInvalid(targetEl, true);
+    setFormError(err, `This ${FENCE_TARGET_LABEL[scope].toLowerCase()} already has a fence. Edit that one instead.`);
+    return;
+  }
+  const value = {
+    name: input('fence-name').value.trim() || null,
+    lat: p.lat, lng: p.lng, radius_m, is_active: input('fence-active').checked,
+  };
+  const row = id
+    ? await must(supabase.from('fences').update(value).eq('id', id).select().single(), 'Saving the fence')
+    : await must(supabase.from('fences').insert({ ...value, scope, [key]: targetId }).select().single(), 'Adding the fence');
+  store.upsertFence(row);
+  toast({ kind: 'success', title: id ? 'Fence saved' : 'Fence added', message: `${fenceTarget(row).name}: ${formatRadius(row.radius_m)}` });
+  /** @type {HTMLDialogElement} */ ($('dlg-fence')).close();
+}
+
+async function deleteFence(f) {
+  const ok = await confirmDialog({
+    title: 'Delete this fence?',
+    message: `The ${labelFor(FENCE_SCOPE_LABELS, f.scope).toLowerCase()} fence for ${fenceTarget(f).name} will be deleted. This cannot be undone.`,
+    okLabel: 'Delete',
+  });
+  if (!ok) return;
+  await must(supabase.from('fences').delete().eq('id', f.id), 'Deleting the fence');
+  store.removeFence(f.id);
+  toast({ kind: 'success', title: 'Fence deleted', message: fenceTarget(f).name });
+}
+
+// ---------------------------------------------------------------------------
 
 function wireForm(formId, saveId, errorId, save) {
   // A field stops being marked wrong as soon as it is corrected.
@@ -702,6 +924,22 @@ export default {
     $('branch-add').addEventListener('click', () => openBranch(null));
     $('region-add').addEventListener('click', () => openRegion(null));
     $('role-add').addEventListener('click', () => openRole(null));
+    $('fence-add').addEventListener('click', () => openFence(null));
+    $('fence-scope-filter').addEventListener('change', render);
+    $('fence-scope').addEventListener('change', () => {
+      const scope = select('fence-scope').value;
+      applyFenceScope(scope, false);
+      input('fence-radius').value = String(FENCE_DEFAULT_RADIUS[scope]);
+      drawFence(true);
+    });
+    $('fence-target').addEventListener('change', () => {
+      // A new fence starts centred on its branch office or its customer.
+      const point = fenceTargetPoint(select('fence-scope').value, select('fence-target').value);
+      if (point && !input('fence-id').value) setFencePoint(point.lat, point.lng, true);
+    });
+    for (const id of ['fence-lat', 'fence-lng', 'fence-radius']) {
+      $(id).addEventListener('input', () => drawFence(id === 'fence-radius'));
+    }
     $('staff-export').addEventListener('click', exportStaff);
 
     const search = input('staff-search');
@@ -728,6 +966,7 @@ export default {
     wireForm('branch-form', 'branch-save', 'branch-error', saveBranch);
     wireForm('region-form', 'region-save', 'region-error', saveRegion);
     wireForm('role-form', 'role-save', 'role-error', saveRole);
+    wireForm('fence-form', 'fence-save', 'fence-error', saveFence);
     for (const id of ['branch-lat', 'branch-lng']) {
       $(id).addEventListener('input', () => placeBranchPin(false));
     }
@@ -755,6 +994,13 @@ export default {
       if (action === 'edit') openRegion(r);
       if (action === 'delete') deleteRegion(r).catch(showError);
     });
+    onAction($('fences-body'), (action, el) => {
+      if (!admin()) return;
+      const f = state.fences.get(fenceIds.get(el.closest('tr')));
+      if (!f) return;
+      if (action === 'edit') openFence(f);
+      if (action === 'delete') deleteFence(f).catch(showError);
+    });
     onAction($('roles-body'), (action, el) => {
       if (!admin()) return;
       const r = state.roles.get(roleIds.get(el.closest('tr')));
@@ -765,8 +1011,10 @@ export default {
   },
 
   show(params) {
-    off = store.onMany(['profiles', 'branches', 'regions', 'roles', 'filter'], render);
+    off = store.onMany(['profiles', 'branches', 'regions', 'roles', 'fences', 'customers', 'filter'], render);
     show($('team-loading'), false);
+    // Fences and the customers they may point at load in the background.
+    Promise.all([store.ensureFences(), store.ensureCustomers()]).catch(showError);
     showTab(params && params.tab ? params.tab : activeTab);
     render();
   },

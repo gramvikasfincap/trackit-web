@@ -30,6 +30,14 @@ export const ALERT_TYPE_LABELS = Object.freeze({
   gathering: 'Gathering',
   long_break: 'Long break',
   mock_location: 'Fake location',
+  fence_exit: 'Fence crossed',
+  visit_outside_fence: 'Visit away from customer',
+});
+
+export const FENCE_SCOPE_LABELS = Object.freeze({
+  branch: 'Branch',
+  staff: 'Staff',
+  customer: 'Customer',
 });
 
 export const SEVERITY_LABELS = Object.freeze({
@@ -45,7 +53,8 @@ export const AUDIENCE_LABELS = Object.freeze({
 
 export const VISIT_KIND_LABELS = Object.freeze({
   task: 'Assigned place',
-  customer: 'Customer',
+  customer: 'Customer capture',
+  meeting: 'Customer meeting',
 });
 
 export const BREAK_KIND_LABELS = Object.freeze({

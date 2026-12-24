@@ -23,6 +23,7 @@ import { statusOf, taskCounts, distanceToday, setStatusChip } from './shared.js'
 /** @typedef {{kind: Kind, id: string, marker: any, el: HTMLElement, popup: any, popupEl: HTMLElement, target: [number, number], onMap: boolean}} Entry */
 
 const GEOFENCE_SOURCE = 'live-geofences';
+const FENCE_SOURCE = 'live-fences';
 
 let map = null;
 let mapLoaded = false;
@@ -35,7 +36,7 @@ let selected = null;
 /** @type {Map<string, Entry>} */
 const entries = new Map();
 const listIds = new WeakMap();
-const toggles = { officer: true, manager: true, customer: true, task: true, branch: true };
+const toggles = { officer: true, manager: true, customer: true, task: true, branch: true, fence: true };
 let off = null;
 const sync = frameBatch(syncAll);
 
@@ -178,6 +179,16 @@ function syncAll() {
   setLayerVisible(map, `${GEOFENCE_SOURCE}-fill`, toggles.task);
   setLayerVisible(map, `${GEOFENCE_SOURCE}-line`, toggles.task);
 
+  // Fencing master: the areas staff must stay inside, and customer fences
+  setGeoJson(map, FENCE_SOURCE, {
+    type: 'FeatureCollection',
+    features: [...state.fences.values()]
+      .filter((f) => f.is_active && store.inFilter(f.branch_id))
+      .map((f) => circleFeature(f.lat, f.lng, f.radius_m, { status: 'preview', id: f.id })),
+  });
+  setLayerVisible(map, `${FENCE_SOURCE}-fill`, toggles.fence);
+  setLayerVisible(map, `${FENCE_SOURCE}-line`, toggles.fence);
+
   for (const key of [...entries.keys()]) if (!seen.has(key)) removeEntry(key);
 
   fill($('live-counts'), {
@@ -211,6 +222,7 @@ function renderList(officers, now) {
       full_name: { text: o.full_name },
       last_seen: live && live.recorded_at ? formatRelative(live.recorded_at, now) : 'No location yet',
       battery: formatBattery(live ? live.battery_pct : null),
+      fence_flag: { hidden: !(live && live.outside_fence && st.status !== 'off_duty') },
     });
     setStatusChip(li, st.status);
     listIds.set(li, o.id);
@@ -440,13 +452,14 @@ export default {
   init() {
     map = createMap($('live-map'), { scale: true });
     whenReady(map).then(() => {
+      addGeofenceLayers(map, FENCE_SOURCE);
       addGeofenceLayers(map, GEOFENCE_SOURCE);
       mapLoaded = true;
       sync();
     });
 
     for (const [id, kind] of [['layer-officers', 'officer'], ['layer-managers', 'manager'],
-      ['layer-customers', 'customer'], ['layer-geofences', 'task']]) {
+      ['layer-customers', 'customer'], ['layer-geofences', 'task'], ['layer-fences', 'fence']]) {
       const input = /** @type {HTMLInputElement} */ ($(id));
       toggles[kind] = input.checked;
       input.addEventListener('change', () => {
@@ -506,7 +519,8 @@ export default {
 
   async show(params) {
     visible = true;
-    off = store.onMany(['officer_live', 'duty_sessions', 'tasks', 'customers', 'profiles', 'branches',
+    store.ensureFences().catch(showError);
+    off = store.onMany(['officer_live', 'duty_sessions', 'tasks', 'customers', 'profiles', 'branches', 'fences',
       'filter', 'tick', 'resync', 'day', 'settings'], sync);
     requestAnimationFrame(() => map && map.resize());
     const loading = $('live-loading');

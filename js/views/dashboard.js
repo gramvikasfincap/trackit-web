@@ -65,6 +65,10 @@ function renderInsights(rows, counts, openAlerts) {
   const done = rows.filter((r) => r.counts.assigned > 0 && r.counts.visited === r.counts.assigned);
   const noPlaces = rows.filter((r) => r.counts.assigned === 0);
 
+  const outside = rows.filter((r) => r.live && r.live.outside_fence && r.st.status !== 'off_duty');
+  if (outside.length) {
+    notes.push({ severity: 'critical', text: `${names(outside)} ${outside.length === 1 ? 'is' : 'are'} outside the allowed area (fence crossed).` });
+  }
   if (off.length) notes.push({ severity: 'critical', text: `Location is turned off for ${names(off)}.` });
   if (lost.length) notes.push({ severity: 'warning', text: `No location is coming from ${names(lost)}. Check the phone or network.` });
   if (openAlerts) notes.push({ severity: 'warning', text: `${plural(openAlerts, 'alert needs', 'alerts need')} attention.` });
@@ -156,6 +160,7 @@ function renderAll() {
       battery: formatBattery(live ? live.battery_pct : null),
       distance: formatDistance(d),
       tasks: `${counts.visited} / ${counts.assigned}`,
+      fence_flag: { hidden: !(live && live.outside_fence && st.status !== 'off_duty') },
     });
     const bat = field(tr, 'battery');
     const sev = batterySeverity(live ? live.battery_pct : null);

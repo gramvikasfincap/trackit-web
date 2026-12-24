@@ -36,6 +36,8 @@ export const state = {
   regions: new Map(),
   /** @type {Map<string, any>} role master */
   roles: new Map(),
+  /** @type {Map<string, any>} fencing master (loaded when first needed) */
+  fences: new Map(),
   /** @type {Map<string, any>} officer_id -> officer_live */
   live: new Map(),
   /** @type {Map<string, any>} officer_id -> today's duty_sessions row */
@@ -68,7 +70,7 @@ const listeners = new Map();
 /**
  * Subscribes to a store event. Returns an unsubscribe function.
  * Events: officer_live, duty_sessions, tasks, customers, alerts, alert-new,
- * visits, breaks, profiles, branches, regions, roles, settings, filter, conn, resync, day, tick.
+ * visits, breaks, profiles, branches, regions, roles, fences, settings, filter, conn, resync, day, tick.
  * @param {string} event
  * @param {(payload?: any) => void} fn
  */
@@ -256,6 +258,34 @@ export function removeRegion(id) {
   for (const [k, b] of state.branches) if (b.region_id === id) state.branches.set(k, { ...b, region_id: null });
   emit('regions');
   emit('branches');
+}
+
+/** Fencing master: loaded once, then kept current by the screens that edit it. */
+let fencesLoading = null;
+export function ensureFences() {
+  if (!fencesLoading) {
+    fencesLoading = loadFences().catch((err) => {
+      fencesLoading = null;
+      throw err;
+    });
+  }
+  return fencesLoading;
+}
+
+export async function loadFences() {
+  const rows = await fetchAll(() => supabase.from('fences').select('*').order('scope').order('id'), 'Loading fences');
+  state.fences = new Map(rows.map((r) => [r.id, r]));
+  emit('fences');
+}
+
+export function upsertFence(row) {
+  state.fences.set(row.id, row);
+  emit('fences');
+}
+
+export function removeFence(id) {
+  state.fences.delete(id);
+  emit('fences');
 }
 
 export function upsertRole(row) {
