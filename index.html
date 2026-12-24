@@ -4,10 +4,41 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in - TRACKIT</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body class="page page--login">
   <main class="login" id="login-page">
+    <div class="login__shell">
+      <aside class="login__hero" aria-label="About TRACKIT">
+        <span class="brand brand--light">
+          <span class="brand__mark" aria-hidden="true">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.400 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>
+          </span>
+          <span class="brand__name">TRACKIT</span>
+        </span>
+        <p class="login__headline">Know where your field team is. Live.</p>
+        <p class="login__lead">Routes, visits, geofences and end-of-day reports for every branch, in one place.</p>
+        <ul class="login__features">
+          <li class="login__feature">
+            <span class="login__feature-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M5.600 5.600a9 9 0 0 0 0 12.800M18.400 5.600a9 9 0 0 1 0 12.800"/></svg></span>
+            <span><span class="login__feature-title">Live map</span><span class="login__feature-text">Officers, managers and customers on one screen.</span></span>
+          </li>
+          <li class="login__feature">
+            <span class="login__feature-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.600 7-11a7 7 0 1 0-14 0c0 5.400 7 11 7 11z"/><path d="m9.500 10 1.800 1.800 3.400-3.400"/></svg></span>
+            <span><span class="login__feature-title">Geofenced visits</span><span class="login__feature-text">A 60 m circle around every center and village.</span></span>
+          </li>
+          <li class="login__feature">
+            <span class="login__feature-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 0 1-3.400 0"/></svg></span>
+            <span><span class="login__feature-title">Instant alerts</span><span class="login__feature-text">Location off, missed places and long breaks.</span></span>
+          </li>
+          <li class="login__feature">
+            <span class="login__feature-icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+            <span><span class="login__feature-title">Daily report</span><span class="login__feature-text">Distance, time at each place and an efficiency score.</span></span>
+          </li>
+        </ul>
+      </aside>
+
     <section class="login__card" aria-labelledby="login-title">
       <header class="login__brand brand">
         <span class="brand__mark" aria-hidden="true">
@@ -42,6 +73,7 @@
         <span>Field officers sign in on the TRACKIT mobile app. This website is for admins and branch managers.</span>
       </p>
     </section>
+    </div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

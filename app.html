@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TRACKIT</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body class="page page--app">
@@ -136,37 +137,93 @@
           <div class="placeholder is-loading" id="dashboard-loading" role="status" aria-live="polite"><span class="placeholder__spinner" aria-hidden="true"></span> Loading today's numbers...</div>
 
           <div class="view__body" id="dashboard-body">
-            <div class="kpi-grid" id="dashboard-kpis">
+            <div class="kpi-grid kpi-grid--dash" id="dashboard-kpis">
               <article class="kpi-card" data-kpi="on_duty" data-status="on_duty">
+                <span class="kpi-card__icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg></span>
                 <h3 class="kpi-card__label">Officers on duty</h3>
                 <p class="kpi-card__value" data-field="on_duty">0</p>
                 <p class="kpi-card__hint" data-field="on_duty_hint">of 0 field officers</p>
               </article>
               <article class="kpi-card" data-kpi="on_break" data-status="on_break">
+                <span class="kpi-card__icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 0 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4z"/><path d="M6 2v2M10 2v2M14 2v2"/></svg></span>
                 <h3 class="kpi-card__label">On break</h3>
                 <p class="kpi-card__value" data-field="on_break">0</p>
                 <p class="kpi-card__hint">Declared or detected</p>
               </article>
               <article class="kpi-card" data-kpi="problem" data-status="location_off">
+                <span class="kpi-card__icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
                 <h3 class="kpi-card__label">Location off / signal lost</h3>
                 <p class="kpi-card__value" data-field="problem">0</p>
                 <p class="kpi-card__hint" data-field="problem_hint">Needs attention</p>
               </article>
               <article class="kpi-card" data-kpi="places" data-status="visited">
+                <span class="kpi-card__icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><path d="m9.5 10 1.8 1.8 3.4-3.4"/></svg></span>
                 <h3 class="kpi-card__label">Places visited today</h3>
                 <p class="kpi-card__value"><span data-field="visited">0</span> <span class="kpi-card__of">/ <span data-field="assigned">0</span></span></p>
                 <p class="kpi-card__hint">Visited out of assigned</p>
               </article>
               <article class="kpi-card" data-kpi="distance">
+                <span class="kpi-card__icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.500a3.500 3.500 0 0 0 0-7h-11a3.500 3.500 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></span>
                 <h3 class="kpi-card__label">Distance today</h3>
                 <p class="kpi-card__value"><span data-field="distance_km">0</span> <span class="kpi-card__unit">km</span></p>
                 <p class="kpi-card__hint">All field officers combined</p>
               </article>
               <article class="kpi-card" data-kpi="alerts" data-severity="warning">
+                <span class="kpi-card__icon" aria-hidden="true"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 0 1-3.400 0"/></svg></span>
                 <h3 class="kpi-card__label">Open alerts</h3>
                 <p class="kpi-card__value" data-field="open_alerts">0</p>
                 <p class="kpi-card__hint">Not yet resolved</p>
               </article>
+            </div>
+
+            <div class="grid grid--insights" id="dashboard-insights">
+              <section class="card insight" aria-labelledby="dash-progress-title">
+                <header class="card__head">
+                  <h3 class="card__title" id="dash-progress-title">Places progress</h3>
+                </header>
+                <div class="ring-wrap">
+                  <div class="ring" id="dash-ring" role="img" aria-label="0% of assigned places visited">
+                    <svg class="ring__svg" viewBox="0 0 120 120" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="dash-ring-gradient" x1="0" y1="0" x2="1" y2="1">
+                          <stop class="ring__stop-a" offset="0"/>
+                          <stop class="ring__stop-b" offset="1"/>
+                        </linearGradient>
+                      </defs>
+                      <circle class="ring__track" cx="60" cy="60" r="52"/>
+                      <circle class="ring__value" id="dash-ring-value" cx="60" cy="60" r="52" stroke="url(#dash-ring-gradient)" stroke-dasharray="0 327"/>
+                    </svg>
+                    <p class="ring__center"><span class="ring__pct" id="dash-ring-pct">0%</span><span class="ring__caption">visited</span></p>
+                  </div>
+                  <ul class="ring-legend" id="dash-progress-legend">
+                    <li class="ring-legend__item" data-status="visited"><span class="ring-legend__dot" aria-hidden="true"></span><span class="ring-legend__label">Visited</span><span class="ring-legend__value" data-field="legend_visited">0</span></li>
+                    <li class="ring-legend__item" data-status="pending"><span class="ring-legend__dot" aria-hidden="true"></span><span class="ring-legend__label">Still to visit</span><span class="ring-legend__value" data-field="legend_pending">0</span></li>
+                    <li class="ring-legend__item" data-status="missed"><span class="ring-legend__dot" aria-hidden="true"></span><span class="ring-legend__label">Missed</span><span class="ring-legend__value" data-field="legend_missed">0</span></li>
+                  </ul>
+                </div>
+              </section>
+
+              <section class="card insight" aria-labelledby="dash-distance-title">
+                <header class="card__head">
+                  <h3 class="card__title" id="dash-distance-title">Distance by officer</h3>
+                </header>
+                <ol class="bar-list" id="dash-distance-list"></ol>
+                <div class="empty-state" id="dash-distance-empty" hidden>
+                  <p class="empty-state__title">No travel yet</p>
+                  <p class="empty-state__text">Distance appears here once officers start their day.</p>
+                </div>
+              </section>
+
+              <section class="card insight" aria-labelledby="dash-highlights-title">
+                <header class="card__head">
+                  <h3 class="card__title" id="dash-highlights-title">Highlights</h3>
+                </header>
+                <ul class="highlight-list" id="dash-highlights-list"></ul>
+                <div class="empty-state" id="dash-highlights-empty" hidden>
+                  <p class="empty-state__title">Nothing to point out yet</p>
+                  <p class="empty-state__text">Highlights appear as the day's data comes in.</p>
+                </div>
+              </section>
             </div>
 
             <div class="grid grid--main-side">
@@ -1220,6 +1277,21 @@
   </template>
 
   <!-- dashboard -->
+  <template id="tpl-dash-bar">
+    <li class="bar-list__item">
+      <span class="bar-list__name" data-field="name"></span>
+      <span class="bar-list__value" data-field="value"></span>
+      <progress class="bar-list__bar" data-field="bar" max="100" value="0"></progress>
+    </li>
+  </template>
+
+  <template id="tpl-dash-highlight">
+    <li class="highlight" data-severity="info">
+      <span class="highlight__icon" aria-hidden="true"></span>
+      <p class="highlight__text" data-field="text"></p>
+    </li>
+  </template>
+
   <template id="tpl-officer-row">
     <tr class="data-table__row" data-status="off_duty">
       <th scope="row"><span class="cell-strong" data-field="full_name"></span><span class="cell-sub" data-field="employee_code"></span></th>

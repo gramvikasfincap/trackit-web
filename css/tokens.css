@@ -1,37 +1,69 @@
 /* Design tokens. Every colour, size, radius, shadow and layer used elsewhere comes from here. */
 :root {
   /* ---- Surfaces & text ---- */
-  --c-bg: #f2f4f7;
+  --c-bg: #f4f5fb;
   --c-surface: #ffffff;
-  --c-surface-2: #f7f9fb;
-  --c-surface-3: #eef1f5;
-  --c-border: #e1e6ec;
-  --c-border-strong: #c9d1db;
+  --c-surface-2: #f8f9fd;
+  --c-surface-3: #eef0f8;
+  --c-border: #e3e6f0;
+  --c-border-strong: #c9cfe0;
   --c-text: #0f172a;
   --c-text-2: #475569;   /* 7.6:1 on white */
   --c-text-3: #5b6b80;   /* 5.4:1 on white, 5.0:1 on --c-bg */
-  --c-overlay: rgba(15, 23, 42, 0.48);
-  --c-scrim: rgba(242, 244, 247, 0.88);
+  --c-overlay: rgba(30, 27, 75, 0.50);
+  --c-scrim: rgba(244, 245, 251, 0.88);
 
   /* ---- Brand ---- */
-  --c-brand: #1d4ed8;          /* white text 6.7:1 */
-  --c-brand-strong: #1e3a8a;
-  --c-brand-soft: #e8effd;
-  --c-brand-softer: #f3f7fe;
+  --c-brand: #4f46e5;          /* white text 6.3:1 */
+  --c-brand-strong: #3730a3;
+  --c-brand-soft: #e9e8fd;
+  --c-brand-softer: #f4f3ff;
   --c-on-brand: #ffffff;
-  --c-focus: #2563eb;
-  --c-focus-ring: rgba(37, 99, 235, 0.28);
+  --c-focus: #6366f1;
+  --c-focus-ring: rgba(99, 102, 241, 0.30);
 
-  /* ---- Sidebar (dark navy) ---- */
-  --c-nav-bg: #0d1b36;
-  --c-nav-text: #c3cee0;
+  /* ---- Colour accents (KPI tiles, charts, highlights). White text is only
+     used on the solid values; the -soft values carry dark text. ---- */
+  --c-violet: #7c3aed;
+  --c-sky: #0284c7;
+  --c-sky-soft: #e0f2fe;
+  --c-teal: #0d9488;
+  --c-teal-soft: #ccfbf1;
+  --c-emerald: #059669;
+  --c-emerald-soft: #d1fae5;
+  --c-amber: #d97706;
+  --c-amber-soft: #fef3c7;
+  --c-orange: #ea580c;
+  --c-orange-soft: #ffedd5;
+  --c-rose: #e11d48;
+  --c-rose-soft: #ffe4e6;
+  --grad-brand: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  --grad-brand-hover: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  --grad-nav: linear-gradient(180deg, #1e1b4b 0%, #2a1f6e 55%, #4c1d95 100%);
+  --grad-hero: linear-gradient(135deg, #312e81 0%, #4f46e5 45%, #7c3aed 100%);
+  --shadow-brand: 0 6px 16px rgba(79, 70, 229, 0.32);
+  --c-brand-tint: rgba(79, 70, 229, 0.07);
+  --c-violet-tint: rgba(124, 58, 237, 0.08);
+  --c-white-10: rgba(255, 255, 255, 0.10);
+  --c-white-18: rgba(255, 255, 255, 0.18);
+  --c-white-30: rgba(255, 255, 255, 0.30);
+  --c-white-85: rgba(255, 255, 255, 0.85);
+  --c-glass: rgba(255, 255, 255, 0.86);
+  --c-nav-glow: rgba(167, 139, 250, 0.30);
+  --grad-nav-mark: linear-gradient(135deg, #818cf8 0%, #c084fc 100%);
+  --grad-ring-a: #4f46e5;
+  --grad-ring-b: #10b981;
+
+  /* ---- Sidebar (deep indigo) ---- */
+  --c-nav-bg: #1e1b4b;
+  --c-nav-text: #d3d4f7;
   --c-nav-text-strong: #ffffff;
-  --c-nav-muted: #8a9bb8;
-  --c-nav-hover: rgba(255, 255, 255, 0.06);
-  --c-nav-active: rgba(96, 165, 250, 0.16);
-  --c-nav-accent: #60a5fa;
-  --c-nav-border: rgba(255, 255, 255, 0.08);
-  --c-nav-focus: #93c5fd;
+  --c-nav-muted: #a3a5dc;
+  --c-nav-hover: rgba(255, 255, 255, 0.08);
+  --c-nav-active: rgba(255, 255, 255, 0.14);
+  --c-nav-accent: #c4b5fd;
+  --c-nav-border: rgba(255, 255, 255, 0.10);
+  --c-nav-focus: #ddd6fe;
 
   /* ---- Status palette (fg on bg >= 6:1) ---- */
   --c-ok-fg: #166534;
@@ -55,10 +87,10 @@
   --c-neutral-border: #d1d5db;
   --c-neutral-solid: #6b7280;
 
-  --c-info-fg: #1e40af;
-  --c-info-bg: #dbeafe;
-  --c-info-border: #93c5fd;
-  --c-info-solid: #2563eb;
+  --c-info-fg: #3730a3;
+  --c-info-bg: #e0e7ff;
+  --c-info-border: #a5b4fc;
+  --c-info-solid: #4f46e5;
 
   /* ---- Map entity colours (product requirement) ---- */
   --c-officer: #2563eb;   /* blue dot */
@@ -97,16 +129,16 @@
 
   /* ---- Radii ---- */
   --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 10px;
-  --r-xl: 14px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-xl: 20px;
   --r-pill: 999px;
 
   /* ---- Shadows ---- */
-  --shadow-xs: 0 1px 1px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.10), 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --shadow-xs: 0 1px 2px rgba(30, 27, 75, 0.05);
+  --shadow-sm: 0 1px 2px rgba(30, 27, 75, 0.06), 0 2px 6px rgba(30, 27, 75, 0.05);
+  --shadow-md: 0 6px 18px rgba(30, 27, 75, 0.10), 0 1px 3px rgba(30, 27, 75, 0.06);
+  --shadow-lg: 0 20px 48px rgba(30, 27, 75, 0.20), 0 2px 8px rgba(30, 27, 75, 0.08);
   --shadow-marker: 0 1px 4px rgba(15, 23, 42, 0.45);
 
   /* ---- Control sizes ---- */

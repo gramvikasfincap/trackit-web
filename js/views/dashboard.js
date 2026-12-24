@@ -14,6 +14,80 @@ let off = null;
 const rowIds = new WeakMap();
 const render = frameBatch(renderAll);
 
+const RING_LENGTH = 2 * Math.PI * 52; // circumference of the progress ring (r = 52)
+const MAX_BARS = 6;
+const MAX_HIGHLIGHTS = 6;
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** "A", "A and B", "A, B and 2 more". */
+function nameList(names) {
+  if (names.length <= 2) return names.join(' and ');
+  return `${names.slice(0, 2).join(', ')} and ${names.length - 2} more`;
+}
+
+/** Ring, legend and the two lists under the KPI cards. */
+function renderInsights(rows, counts, openAlerts) {
+  const { assigned, visited, missed } = counts;
+  const pending = Math.max(assigned - visited - missed, 0);
+  const pct = assigned ? Math.round((visited / assigned) * 100) : 0;
+  $('dash-ring-value').setAttribute('stroke-dasharray',
+    `${((RING_LENGTH * pct) / 100).toFixed(1)} ${RING_LENGTH.toFixed(1)}`);
+  $('dash-ring-pct').textContent = `${pct}%`;
+  $('dash-ring').setAttribute('aria-label', `${pct}% of assigned places visited (${visited} of ${assigned})`);
+  fill($('dash-progress-legend'), {
+    legend_visited: String(visited),
+    legend_pending: String(pending),
+    legend_missed: String(missed),
+  });
+
+  const travelled = rows.filter((r) => r.d > 0).sort((a, b) => b.d - a.d);
+  const top = travelled.length ? travelled[0].d : 0;
+  $('dash-distance-list').replaceChildren(...travelled.slice(0, MAX_BARS).map((r) => {
+    const li = clone('tpl-dash-bar');
+    const km = `${formatKm(r.d)} km`;
+    fill(li, {
+      name: { text: r.o.full_name },
+      value: { text: km },
+      bar: { value: Math.max(Math.round((r.d / top) * 100), 2), attrs: { 'aria-label': `${r.o.full_name}: ${km}` } },
+    });
+    return li;
+  }));
+  show($('dash-distance-empty'), travelled.length === 0);
+
+  /** @type {{severity: string, text: string}[]} */
+  const notes = [];
+  const names = (list) => nameList(list.map((r) => r.o.full_name));
+  const off = rows.filter((r) => r.st.status === 'location_off');
+  const lost = rows.filter((r) => r.st.status === 'signal_lost');
+  const onBreak = rows.filter((r) => r.st.status === 'on_break');
+  const notStarted = rows.filter((r) => r.st.status === 'off_duty');
+  const done = rows.filter((r) => r.counts.assigned > 0 && r.counts.visited === r.counts.assigned);
+  const noPlaces = rows.filter((r) => r.counts.assigned === 0);
+
+  if (off.length) notes.push({ severity: 'critical', text: `Location is turned off for ${names(off)}.` });
+  if (lost.length) notes.push({ severity: 'warning', text: `No location is coming from ${names(lost)}. Check the phone or network.` });
+  if (openAlerts) notes.push({ severity: 'warning', text: `${plural(openAlerts, 'alert needs', 'alerts need')} attention.` });
+  if (assigned && pending === 0 && missed === 0) {
+    notes.push({ severity: 'ok', text: `All ${assigned} assigned places have been visited.` });
+  } else if (pending) {
+    notes.push({ severity: 'info', text: `${pending} of ${plural(assigned, 'assigned place is', 'assigned places are')} still to be visited.` });
+  }
+  if (done.length && pending) notes.push({ severity: 'ok', text: `${names(done)} finished every assigned place.` });
+  if (travelled.length > 1) notes.push({ severity: 'info', text: `${travelled[0].o.full_name} has covered the most distance: ${formatKm(top)} km.` });
+  if (noPlaces.length && rows.length) notes.push({ severity: 'warning', text: `No places are assigned today for ${names(noPlaces)}.` });
+  if (onBreak.length) notes.push({ severity: 'info', text: `${plural(onBreak.length, 'officer is', 'officers are')} on a break right now.` });
+  if (notStarted.length && rows.length) notes.push({ severity: 'info', text: `${plural(notStarted.length, 'officer has', 'officers have')} not started duty.` });
+
+  $('dash-highlights-list').replaceChildren(...notes.slice(0, MAX_HIGHLIGHTS).map((n) => {
+    const li = clone('tpl-dash-highlight');
+    li.setAttribute('data-severity', n.severity);
+    fill(li, { text: { text: n.text } });
+    return li;
+  }));
+  show($('dash-highlights-empty'), notes.length === 0);
+}
+
 function renderAll() {
   const now = Date.now();
   const officers = store.fieldOfficers();
@@ -31,11 +105,12 @@ function renderAll() {
     return { o, st, d, counts: taskCounts(o.id), live: state.live.get(o.id) };
   });
 
-  let assigned = 0; let visited = 0;
+  let assigned = 0; let visited = 0; let missed = 0;
   for (const t of state.tasks.values()) {
     if (!ids.has(t.officer_id)) continue;
     assigned += 1;
     if (t.status === 'visited') visited += 1;
+    if (t.status === 'missed') missed += 1;
   }
 
   const alerts = [...state.alerts.values()]
@@ -60,6 +135,8 @@ function renderAll() {
   });
   const problemCard = $('dashboard-kpis').querySelector('[data-kpi="problem"]');
   if (problemCard) problemCard.classList.toggle('is-empty', locOff + lost === 0);
+
+  renderInsights(rows, { assigned, visited, missed }, open);
 
   const dateEl = $('dashboard-date');
   if (dateEl) dateEl.textContent = `Live numbers for ${formatLongDate(state.today)}.`;
