@@ -20,6 +20,13 @@ const rowIds = new WeakMap();
 
 const minutes = (s) => Math.round((Number(s) || 0) / 60);
 
+// Gatherings and fake GPS are reported to the Admin only, so a Branch
+// Manager's report shows neither the counts nor the flags.
+const ADMIN_ONLY_FLAGS = new Set(['gathering', 'mock_location']);
+const isAdmin = () => state.me?.role === 'admin';
+const shownFlags = (flags) => (Array.isArray(flags) ? flags : [])
+  .filter((f) => isAdmin() || !ADMIN_ONLY_FLAGS.has(f));
+
 function visibleReports() {
   return reports
     .filter((r) => store.inFilter(r.branch_id))
@@ -32,7 +39,7 @@ function excessSeverity(r) {
 }
 
 function renderFlags(container, flags) {
-  container.replaceChildren(...(Array.isArray(flags) ? flags : []).map((flag) => {
+  container.replaceChildren(...shownFlags(flags).map((flag) => {
     const li = clone('tpl-flag-chip');
     li.setAttribute('data-kind', flag);
     li.setAttribute('data-severity', FLAG_SEVERITY[flag] || 'info');
@@ -59,9 +66,11 @@ function render() {
       total_break: formatDuration(r.total_break_seconds),
       excess_break: { text: formatDuration(r.excess_break_seconds), attrs: { 'data-severity': excessSeverity(r) } },
       location_off_count: String(r.location_off_count),
-      gathering_count: String(r.gathering_count),
+      gathering_count: isAdmin() ? String(r.gathering_count) : '',
       efficiency_score: String(r.efficiency_score),
     });
+    const gatherCell = field(tr, 'gathering_count');
+    if (gatherCell) gatherCell.hidden = !isAdmin();
     const meter = field(tr, 'efficiency_meter');
     if (meter) {
       meter.value = r.efficiency_score;
@@ -195,9 +204,10 @@ function exportCsv() {
   const rows = visibleReports();
   if (!rows.length) return;
   const headers = ['Officer', 'Employee code', 'Branch', 'Date', 'Centers visited', 'Villages visited',
-    'Places visited', 'Places assigned', 'Distance (km)', 'Duty (min)', 'Time at locations (min)', 'Travel time (min)',
+    'Places visited', 'Places assigned', 'Distance (km)', 'Duty (min)', 'Time at locations (min)', 'Travel + office time (min)',
     'Declared break (min)', 'Detected idle (min)', 'Total break (min)', 'Over allowed (min)',
-    'Location off', 'Gatherings', 'Fake GPS', 'Visits logged', 'Customers captured', 'Efficiency', 'Flags'];
+    'Location off', ...(isAdmin() ? ['Gatherings', 'Fake GPS'] : []),
+    'Visits logged', 'Customers captured', 'Efficiency', 'Flags'];
   const data = rows.map((r) => [
     store.profileName(r.officer_id),
     state.profiles.get(r.officer_id)?.employee_code || '',
@@ -208,9 +218,10 @@ function exportCsv() {
     minutes(r.duty_seconds), minutes(r.time_at_locations_seconds), minutes(r.travel_seconds),
     minutes(r.declared_break_seconds), minutes(r.unexplained_idle_seconds), minutes(r.total_break_seconds),
     minutes(r.excess_break_seconds),
-    r.location_off_count, r.gathering_count, r.mock_location_count, r.visits_count, r.customers_captured,
+    r.location_off_count, ...(isAdmin() ? [r.gathering_count, r.mock_location_count] : []),
+    r.visits_count, r.customers_captured,
     r.efficiency_score,
-    (Array.isArray(r.flags) ? r.flags : []).map((f) => labelFor(FLAG_LABELS, f)).join('; '),
+    shownFlags(r.flags).map((f) => labelFor(FLAG_LABELS, f)).join('; '),
   ]);
   const csv = toCsv(headers, data, { bom: true });
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
