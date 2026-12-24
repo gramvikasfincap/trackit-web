@@ -141,14 +141,16 @@
   box-shadow: none;
 }
 
-/* Company logo inside the brand tile: always on white so its colours stay true */
+/* Company logo: the image is its own rounded navy tile, so the mark adds
+   nothing but a soft shadow and a thin light ring to lift it off dark panels. */
 .brand__mark.brand__mark--logo,
 .sidebar .brand__mark.brand__mark--logo,
 .brand--light .brand__mark.brand__mark--logo {
-  width: 38px;
-  height: 38px;
-  padding: 3px;
-  background: var(--c-surface);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 22%;
+  background: none;
   box-shadow: 0 0 0 1px var(--c-white-30), var(--shadow-md);
 }
 
@@ -160,10 +162,8 @@
 }
 
 .login__hero .brand .brand__mark.brand__mark--logo {
-  width: 52px;
-  height: 52px;
-  padding: 5px;
-  border-radius: var(--r-lg);
+  width: 56px;
+  height: 56px;
 }
 
 /* =========================================================
