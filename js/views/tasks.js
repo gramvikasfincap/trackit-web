@@ -254,7 +254,7 @@ async function save() {
   }
   const officer = state.profiles.get(officerId);
   if (!officer || !officer.branch_id) {
-    setFormError($('task-form-error'), 'This officer is not assigned to a branch. Set the branch in Team & Branches first.');
+    setFormError($('task-form-error'), 'This officer is not assigned to a branch. Set the branch in Staff & Masters first.');
     return;
   }
   if (editingId) {
@@ -311,7 +311,7 @@ async function copyYesterday() {
   if (!officerId || !isDateString(date)) return;
   const officer = state.profiles.get(officerId);
   if (!officer || !officer.branch_id) {
-    toast({ kind: 'warning', title: 'This officer has no branch', message: 'Set the branch in Team & Branches first.' });
+    toast({ kind: 'warning', title: 'This officer has no branch', message: 'Set the branch in Staff & Masters first.' });
     return;
   }
   const prev = addDays(date, -1);

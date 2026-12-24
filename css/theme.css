@@ -141,6 +141,31 @@
   box-shadow: none;
 }
 
+/* Company logo inside the brand tile: always on white so its colours stay true */
+.brand__mark.brand__mark--logo,
+.sidebar .brand__mark.brand__mark--logo,
+.brand--light .brand__mark.brand__mark--logo {
+  width: 38px;
+  height: 38px;
+  padding: 3px;
+  background: var(--c-surface);
+  box-shadow: 0 0 0 1px var(--c-white-30), var(--shadow-md);
+}
+
+.brand__logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.login__hero .brand .brand__mark.brand__mark--logo {
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  border-radius: var(--r-lg);
+}
+
 /* =========================================================
    Cards and tables
    ========================================================= */

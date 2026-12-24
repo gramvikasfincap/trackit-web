@@ -30,7 +30,7 @@ const VIEWS = {
   customers: { title: 'Customers', module: customers },
   alerts: { title: 'Alerts', module: alerts },
   reports: { title: 'Reports', module: reports },
-  team: { title: 'Team & Branches', module: team },
+  team: { title: 'Staff & Masters', module: team },
   settings: { title: 'Settings', module: settings },
   forbidden: { title: 'No access', module: {} },
 };

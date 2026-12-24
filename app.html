@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TRACKIT</title>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="css/main.css">
 </head>
 <body class="page page--app">
@@ -24,8 +24,8 @@
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
       <div class="sidebar__head">
         <a class="brand" href="#dashboard">
-          <span class="brand__mark" aria-hidden="true">
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span class="brand__mark brand__mark--logo" aria-hidden="true">
+            <img class="brand__logo" src="img/logo.png" alt="" width="34" height="34">
           </span>
           <span class="brand__name">TRACKIT</span>
         </a>
@@ -70,7 +70,7 @@
         </a>
         <a class="sidebar__link" href="#team" data-nav="team">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V8l9-5 9 5v13"/><path d="M9 21v-6h6v6"/></svg>
-          <span class="sidebar__label">Team &amp; Branches</span>
+          <span class="sidebar__label">Staff &amp; Masters</span>
         </a>
         <a class="sidebar__link" href="#settings" data-nav="settings" data-roles="admin">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -797,29 +797,57 @@
         <!-- ================= TEAM ================= -->
         <section class="view" id="view-team" data-view="team" aria-labelledby="team-heading" hidden>
           <header class="view__head">
-            <h2 class="view__title" id="team-heading">Team &amp; Branches</h2>
-            <p class="view__sub">People who use TRACKIT and the branch offices they belong to.</p>
+            <h2 class="view__title" id="team-heading">Staff &amp; Masters</h2>
+            <p class="view__sub">Employee details and logins, branches, regions and roles.</p>
           </header>
 
-          <div class="placeholder is-loading" id="team-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading team...</div>
+          <div class="placeholder is-loading" id="team-loading" role="status" aria-live="polite" hidden><span class="placeholder__spinner" aria-hidden="true"></span> Loading masters...</div>
 
-          <section class="card" aria-labelledby="users-title">
+          <div class="tabs" id="masters-tabs" role="tablist" aria-label="Masters">
+            <button class="tabs__tab" type="button" role="tab" id="tab-staff" data-tab="staff" aria-selected="true" aria-controls="panel-staff">Staff master <span class="tabs__count" data-field="count_staff">0</span></button>
+            <button class="tabs__tab" type="button" role="tab" id="tab-branches" data-tab="branches" aria-selected="false" aria-controls="panel-branches" tabindex="-1">Branch master <span class="tabs__count" data-field="count_branches">0</span></button>
+            <button class="tabs__tab" type="button" role="tab" id="tab-regions" data-tab="regions" aria-selected="false" aria-controls="panel-regions" tabindex="-1">Region master <span class="tabs__count" data-field="count_regions">0</span></button>
+            <button class="tabs__tab" type="button" role="tab" id="tab-roles" data-tab="roles" aria-selected="false" aria-controls="panel-roles" tabindex="-1">Role master <span class="tabs__count" data-field="count_roles">0</span></button>
+          </div>
+
+          <section class="card" id="panel-staff" role="tabpanel" aria-labelledby="tab-staff">
             <header class="card__head">
-              <h3 class="card__title" id="users-title">Users</h3>
-              <button class="btn btn--primary btn--sm" id="user-add" type="button" data-roles="admin">
-                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
-                <span>Add user</span>
-              </button>
+              <h3 class="card__title" id="users-title">Staff master</h3>
+              <div class="card__tools">
+                <button class="btn btn--sm" id="staff-export" type="button">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+                  <span>Export CSV</span>
+                </button>
+                <button class="btn btn--primary btn--sm" id="user-add" type="button" data-roles="admin">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>Add staff</span>
+                </button>
+              </div>
             </header>
+            <div class="card__filters">
+              <div class="field field--grow">
+                <label class="field__label" for="staff-search">Search staff</label>
+                <input class="field__input" id="staff-search" name="q" type="search" placeholder="Employee ID, name, mobile or email" autocomplete="off">
+              </div>
+              <div class="field">
+                <label class="field__label" for="staff-role-filter">Role</label>
+                <select class="field__input" id="staff-role-filter" name="role_filter">
+                  <option value="">All roles</option>
+                </select>
+              </div>
+            </div>
             <div class="table-scroll">
               <table class="data-table" id="users-table">
                 <thead>
                   <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Employee code</th>
+                    <th scope="col">Employee ID</th>
+                    <th scope="col">Employee name</th>
+                    <th scope="col">Designation</th>
                     <th scope="col">Role</th>
+                    <th scope="col">State</th>
                     <th scope="col">Branch</th>
-                    <th scope="col">Phone</th>
+                    <th scope="col">Mobile no.</th>
+                    <th scope="col">Email ID</th>
                     <th scope="col">Active</th>
                     <th scope="col"><span class="visually-hidden">Actions</span></th>
                   </tr>
@@ -828,14 +856,14 @@
               </table>
             </div>
             <div class="empty-state" id="users-empty" hidden>
-              <p class="empty-state__title">No users yet</p>
-              <p class="empty-state__text">Add the first branch manager or field officer.</p>
+              <p class="empty-state__title">No staff to show</p>
+              <p class="empty-state__text">Add staff with the button above, or clear the search.</p>
             </div>
           </section>
 
-          <section class="card" aria-labelledby="branches-title">
+          <section class="card" id="panel-branches" role="tabpanel" aria-labelledby="tab-branches" hidden>
             <header class="card__head">
-              <h3 class="card__title" id="branches-title">Branches</h3>
+              <h3 class="card__title" id="branches-title">Branch master</h3>
               <button class="btn btn--primary btn--sm" id="branch-add" type="button" data-roles="admin">
                 <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
                 <span>Add branch</span>
@@ -845,10 +873,14 @@
               <table class="data-table" id="branches-table">
                 <thead>
                   <tr>
+                    <th scope="col">Code</th>
                     <th scope="col">Branch</th>
+                    <th scope="col">Region</th>
+                    <th scope="col">State</th>
                     <th scope="col">Address</th>
-                    <th scope="col">Coordinates</th>
                     <th scope="col">Manager</th>
+                    <th scope="col" class="num">Staff</th>
+                    <th scope="col">Status</th>
                     <th scope="col"><span class="visually-hidden">Actions</span></th>
                   </tr>
                 </thead>
@@ -859,6 +891,62 @@
               <p class="empty-state__title">No branches yet</p>
               <p class="empty-state__text">Add a branch with its office location.</p>
             </div>
+          </section>
+
+          <section class="card" id="panel-regions" role="tabpanel" aria-labelledby="tab-regions" hidden>
+            <header class="card__head">
+              <h3 class="card__title" id="regions-title">Region master</h3>
+              <button class="btn btn--primary btn--sm" id="region-add" type="button" data-roles="admin">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add region</span>
+              </button>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table" id="regions-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Code</th>
+                    <th scope="col">Region</th>
+                    <th scope="col">State</th>
+                    <th scope="col" class="num">Branches</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="regions-body"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="regions-empty" hidden>
+              <p class="empty-state__title">No regions yet</p>
+              <p class="empty-state__text">A region groups branches, for example "Konkan" or "North Karnataka".</p>
+            </div>
+          </section>
+
+          <section class="card" id="panel-roles" role="tabpanel" aria-labelledby="tab-roles" hidden>
+            <header class="card__head">
+              <h3 class="card__title" id="roles-title">Role master</h3>
+              <button class="btn btn--primary btn--sm" id="role-add" type="button" data-roles="admin">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add role</span>
+              </button>
+            </header>
+            <div class="table-scroll">
+              <table class="data-table" id="roles-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Role</th>
+                    <th scope="col">Access level</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="num">Staff</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="roles-body"></tbody>
+              </table>
+            </div>
+            <p class="card__note">The access level decides what a role can do: Admin manages everything, Branch Manager works with one branch, Field Officer is tracked on duty and uses the phone app.</p>
           </section>
         </section>
 
@@ -1072,45 +1160,43 @@
   <dialog class="dialog" id="dlg-user" aria-labelledby="user-dialog-title">
     <form class="dialog__form form" id="user-form" novalidate>
       <header class="dialog__head">
-        <h2 class="dialog__title" id="user-dialog-title">Add user</h2>
+        <h2 class="dialog__title" id="user-dialog-title">Add staff</h2>
         <button class="icon-btn" type="button" aria-label="Close" data-action="close">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </header>
       <div class="dialog__body">
         <input type="hidden" name="id" id="user-id">
-        <div class="field">
-          <label class="field__label" for="user-full-name">Full name</label>
-          <input class="field__input" id="user-full-name" name="full_name" type="text" required maxlength="120" autocomplete="off">
-        </div>
+        <h3 class="form__section">Employee details</h3>
         <div class="form__row">
           <div class="field">
-            <label class="field__label" for="user-email">Email address</label>
-            <input class="field__input" id="user-email" name="email" type="email" required autocomplete="off" inputmode="email">
+            <label class="field__label" for="user-code">Employee ID</label>
+            <input class="field__input" id="user-code" name="employee_code" type="text" required autocomplete="off" maxlength="30" placeholder="e.g. GV-0123">
           </div>
-          <div class="field" id="user-password-field">
-            <label class="field__label" for="user-password">Temporary password</label>
-            <input class="field__input" id="user-password" name="password" type="password" minlength="8" autocomplete="new-password">
-            <p class="field__hint">At least 8 characters. Ask the person to change it after first sign-in.</p>
+          <div class="field">
+            <label class="field__label" for="user-full-name">Employee name</label>
+            <input class="field__input" id="user-full-name" name="full_name" type="text" required maxlength="120" autocomplete="off">
           </div>
         </div>
         <div class="form__row">
           <div class="field">
-            <label class="field__label" for="user-phone">Phone</label>
-            <input class="field__input" id="user-phone" name="phone" type="tel" autocomplete="off" inputmode="tel" maxlength="20">
+            <label class="field__label" for="user-designation">Designation</label>
+            <input class="field__input" id="user-designation" name="designation" type="text" maxlength="80" autocomplete="off" list="designation-list" placeholder="e.g. Field Credit Officer">
+            <datalist id="designation-list"></datalist>
           </div>
-          <div class="field">
-            <label class="field__label" for="user-code">Employee code</label>
-            <input class="field__input" id="user-code" name="employee_code" type="text" autocomplete="off" maxlength="30">
-          </div>
-        </div>
-        <div class="form__row">
           <div class="field">
             <label class="field__label" for="user-role-select">Role</label>
-            <select class="field__input" id="user-role-select" name="role" required>
-              <option value="field_officer">Field Officer</option>
-              <option value="branch_manager">Branch Manager</option>
-              <option value="admin">Admin</option>
+            <select class="field__input" id="user-role-select" name="role_id" required>
+              <option value="">Select role</option>
+            </select>
+            <p class="field__hint" id="user-role-hint"></p>
+          </div>
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="user-state">State</label>
+            <select class="field__input" id="user-state" name="state">
+              <option value="">Select state</option>
             </select>
           </div>
           <div class="field">
@@ -1120,12 +1206,29 @@
             </select>
           </div>
         </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="user-phone">Mobile no.</label>
+            <input class="field__input" id="user-phone" name="phone" type="tel" autocomplete="off" inputmode="tel" maxlength="20" placeholder="10-digit mobile number">
+          </div>
+          <div class="field">
+            <label class="field__label" for="user-email">Email ID</label>
+            <input class="field__input" id="user-email" name="email" type="email" required autocomplete="off" inputmode="email">
+            <p class="field__hint" id="user-email-hint">The person signs in with this email.</p>
+          </div>
+        </div>
+        <h3 class="form__section">Login</h3>
+        <div class="field" id="user-password-field">
+          <label class="field__label" for="user-password">Temporary password</label>
+          <input class="field__input" id="user-password" name="password" type="password" minlength="8" autocomplete="new-password">
+          <p class="field__hint">At least 8 characters. Ask the person to change it after first sign-in.</p>
+        </div>
         <p class="form__error" id="user-error" role="alert" hidden></p>
       </div>
       <footer class="dialog__foot">
         <button class="btn" type="button" data-action="close">Cancel</button>
         <button class="btn btn--primary" type="submit" id="user-save">
-          <span class="btn__label">Save user</span>
+          <span class="btn__label">Save staff</span>
           <span class="btn__spinner" aria-hidden="true"></span>
         </button>
       </footer>
@@ -1142,10 +1245,34 @@
       </header>
       <div class="dialog__body">
         <input type="hidden" name="id" id="branch-id">
-        <div class="field">
-          <label class="field__label" for="branch-name">Branch name</label>
-          <input class="field__input" id="branch-name" name="name" type="text" required maxlength="120" autocomplete="off">
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="branch-code">Branch code</label>
+            <input class="field__input" id="branch-code" name="code" type="text" maxlength="20" autocomplete="off" placeholder="e.g. THN01">
+          </div>
+          <div class="field">
+            <label class="field__label" for="branch-name">Branch name</label>
+            <input class="field__input" id="branch-name" name="name" type="text" required maxlength="120" autocomplete="off">
+          </div>
         </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="branch-region">Region</label>
+            <select class="field__input" id="branch-region" name="region_id">
+              <option value="">No region</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="branch-state">State</label>
+            <select class="field__input" id="branch-state" name="state">
+              <option value="">Select state</option>
+            </select>
+          </div>
+        </div>
+        <label class="check">
+          <input class="check__input" type="checkbox" id="branch-active" name="is_active" checked>
+          <span class="check__label">Branch is active</span>
+        </label>
         <div class="field">
           <label class="field__label" for="branch-address">Address</label>
           <input class="field__input" id="branch-address" name="address" type="text" maxlength="300" autocomplete="off">
@@ -1170,6 +1297,91 @@
         <button class="btn" type="button" data-action="close">Cancel</button>
         <button class="btn btn--primary" type="submit" id="branch-save">
           <span class="btn__label">Save branch</span>
+          <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--sm" id="dlg-region" aria-labelledby="region-dialog-title">
+    <form class="dialog__form form" id="region-form" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="region-dialog-title">Add region</h2>
+        <button class="icon-btn" type="button" aria-label="Close" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <input type="hidden" name="id" id="region-id">
+        <div class="field">
+          <label class="field__label" for="region-name">Region name</label>
+          <input class="field__input" id="region-name" name="name" type="text" required maxlength="80" autocomplete="off" placeholder="e.g. Konkan">
+        </div>
+        <div class="form__row">
+          <div class="field">
+            <label class="field__label" for="region-code">Region code</label>
+            <input class="field__input" id="region-code" name="code" type="text" maxlength="20" autocomplete="off" placeholder="e.g. KON">
+          </div>
+          <div class="field">
+            <label class="field__label" for="region-state">State</label>
+            <select class="field__input" id="region-state" name="state">
+              <option value="">Select state</option>
+            </select>
+          </div>
+        </div>
+        <label class="check">
+          <input class="check__input" type="checkbox" id="region-active" name="is_active" checked>
+          <span class="check__label">Region is active</span>
+        </label>
+        <p class="form__error" id="region-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-action="close">Cancel</button>
+        <button class="btn btn--primary" type="submit" id="region-save">
+          <span class="btn__label">Save region</span>
+          <span class="btn__spinner" aria-hidden="true"></span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog--sm" id="dlg-role" aria-labelledby="role-dialog-title">
+    <form class="dialog__form form" id="role-form" novalidate>
+      <header class="dialog__head">
+        <h2 class="dialog__title" id="role-dialog-title">Add role</h2>
+        <button class="icon-btn" type="button" aria-label="Close" data-action="close">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </header>
+      <div class="dialog__body">
+        <input type="hidden" name="id" id="role-id">
+        <div class="field">
+          <label class="field__label" for="role-name">Role name</label>
+          <input class="field__input" id="role-name" name="name" type="text" required maxlength="60" autocomplete="off" placeholder="e.g. Area Manager">
+        </div>
+        <div class="field">
+          <label class="field__label" for="role-access">Access level</label>
+          <select class="field__input" id="role-access" name="access" required>
+            <option value="field_officer">Field Officer: tracked on duty, uses the phone app</option>
+            <option value="branch_manager">Branch Manager: one branch, assigns places, sees alerts and reports</option>
+            <option value="admin">Admin: everything in every branch</option>
+          </select>
+          <p class="field__hint" id="role-access-hint">Changing this changes what every staff member in the role can do.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="role-description">Description</label>
+          <input class="field__input" id="role-description" name="description" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <label class="check">
+          <input class="check__input" type="checkbox" id="role-active" name="is_active" checked>
+          <span class="check__label">Role can be given to staff</span>
+        </label>
+        <p class="form__error" id="role-error" role="alert" hidden></p>
+      </div>
+      <footer class="dialog__foot">
+        <button class="btn" type="button" data-action="close">Cancel</button>
+        <button class="btn btn--primary" type="submit" id="role-save">
+          <span class="btn__label">Save role</span>
           <span class="btn__spinner" aria-hidden="true"></span>
         </button>
       </footer>
@@ -1606,11 +1818,14 @@
   <!-- team -->
   <template id="tpl-user-row">
     <tr class="data-table__row">
+      <td class="cell-code" data-field="employee_code">-</td>
       <th scope="row" data-field="full_name"></th>
-      <td data-field="employee_code">-</td>
+      <td data-field="designation">-</td>
       <td><span class="chip chip--role" data-role="field_officer" data-field="role_label">Field Officer</span></td>
+      <td data-field="state">-</td>
       <td data-field="branch_name">-</td>
       <td data-field="phone">-</td>
+      <td data-field="email">-</td>
       <td>
         <label class="switch">
           <input class="switch__input" type="checkbox" name="is_active" data-action="toggle-active" checked>
@@ -1619,7 +1834,7 @@
         </label>
       </td>
       <td class="cell-actions">
-        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this user">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this staff member">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
         </button>
       </td>
@@ -1628,13 +1843,54 @@
 
   <template id="tpl-branch-row">
     <tr class="data-table__row">
+      <td class="cell-code" data-field="code">-</td>
       <th scope="row" data-field="name"></th>
+      <td data-field="region_name">-</td>
+      <td data-field="state">-</td>
       <td data-field="address">-</td>
-      <td data-field="coordinates">-</td>
       <td data-field="manager_name">-</td>
+      <td class="num" data-field="staff_count">0</td>
+      <td><span class="chip chip--status" data-status="on_duty" data-field="status_label">Active</span></td>
       <td class="cell-actions">
         <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this branch">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-region-row">
+    <tr class="data-table__row">
+      <td class="cell-code" data-field="code">-</td>
+      <th scope="row" data-field="name"></th>
+      <td data-field="state">-</td>
+      <td class="num" data-field="branch_count">0</td>
+      <td><span class="chip chip--status" data-status="on_duty" data-field="status_label">Active</span></td>
+      <td class="cell-actions">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this region">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--sm icon-btn--danger" type="button" data-action="delete" aria-label="Delete this region">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
+        </button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="tpl-role-row">
+    <tr class="data-table__row">
+      <th scope="row" data-field="name"></th>
+      <td><span class="chip chip--role" data-role="field_officer" data-field="access_label">Field Officer</span></td>
+      <td class="cell-wrap" data-field="description">-</td>
+      <td class="num" data-field="staff_count">0</td>
+      <td data-field="type_label">Custom</td>
+      <td><span class="chip chip--status" data-status="on_duty" data-field="status_label">Active</span></td>
+      <td class="cell-actions">
+        <button class="icon-btn icon-btn--sm" type="button" data-action="edit" aria-label="Edit this role">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+        </button>
+        <button class="icon-btn icon-btn--sm icon-btn--danger" type="button" data-action="delete" aria-label="Delete this role">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>
         </button>
       </td>
     </tr>

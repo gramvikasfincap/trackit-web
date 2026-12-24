@@ -32,6 +32,10 @@ export const state = {
   branches: new Map(),
   /** @type {Map<string, any>} */
   profiles: new Map(),
+  /** @type {Map<string, any>} region master */
+  regions: new Map(),
+  /** @type {Map<string, any>} role master */
+  roles: new Map(),
   /** @type {Map<string, any>} officer_id -> officer_live */
   live: new Map(),
   /** @type {Map<string, any>} officer_id -> today's duty_sessions row */
@@ -64,7 +68,7 @@ const listeners = new Map();
 /**
  * Subscribes to a store event. Returns an unsubscribe function.
  * Events: officer_live, duty_sessions, tasks, customers, alerts, alert-new,
- * visits, breaks, profiles, branches, settings, filter, conn, resync, day, tick.
+ * visits, breaks, profiles, branches, regions, roles, settings, filter, conn, resync, day, tick.
  * @param {string} event
  * @param {(payload?: any) => void} fn
  */
@@ -125,6 +129,18 @@ export function branchName(id) {
   return state.branches.get(id)?.name || '-';
 }
 
+export function regionName(id) {
+  return state.regions.get(id)?.name || '-';
+}
+
+/** Name of a staff member's role from the role master (falls back to the access level). */
+export function roleName(profile) {
+  const role = profile ? state.roles.get(profile.role_id) : null;
+  if (role) return role.name;
+  const builtIn = [...state.roles.values()].find((r) => r.is_system && profile && r.access === profile.role);
+  return builtIn ? builtIn.name : '-';
+}
+
 export function officerBranchId(officerId) {
   return state.profiles.get(officerId)?.branch_id || null;
 }
@@ -180,7 +196,7 @@ export function isLoaded(name) {
  */
 export async function init(me) {
   state.me = me;
-  await Promise.all([loadSettings(), loadBranches(), loadProfiles()]);
+  await Promise.all([loadSettings(), loadBranches(), loadProfiles(), loadRegions(), loadRoles()]);
   state.today = localDateString(new Date(), tz());
   scheduleDayChange();
 }
@@ -215,6 +231,41 @@ export async function loadProfiles() {
   state.profiles = new Map(rows.map((r) => [r.id, r]));
   if (state.me && state.profiles.has(state.me.id)) state.me = state.profiles.get(state.me.id);
   emit('profiles');
+}
+
+export async function loadRegions() {
+  const rows = await fetchAll(() => supabase.from('regions').select('*').order('name').order('id'), 'Loading regions');
+  state.regions = new Map(rows.map((r) => [r.id, r]));
+  emit('regions');
+}
+
+export async function loadRoles() {
+  const rows = await fetchAll(() => supabase.from('roles').select('*').order('name').order('id'), 'Loading roles');
+  state.roles = new Map(rows.map((r) => [r.id, r]));
+  emit('roles');
+}
+
+export function upsertRegion(row) {
+  state.regions.set(row.id, row);
+  emit('regions');
+}
+
+export function removeRegion(id) {
+  state.regions.delete(id);
+  // Branches that pointed at it lose the link in the database (on delete set null).
+  for (const [k, b] of state.branches) if (b.region_id === id) state.branches.set(k, { ...b, region_id: null });
+  emit('regions');
+  emit('branches');
+}
+
+export function upsertRole(row) {
+  state.roles.set(row.id, row);
+  emit('roles');
+}
+
+export function removeRole(id) {
+  state.roles.delete(id);
+  emit('roles');
 }
 
 /** Puts one changed row back into the cache (tables without realtime). */
