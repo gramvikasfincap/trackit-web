@@ -1,6 +1,6 @@
 // Parses a pasted Google Maps link or raw "lat,lng" text into coordinates.
 // Pure: no DOM, no network. Short links must be resolved by the caller
-// (through /api/resolve-maps-link) and parsed again.
+// (through the resolve-maps-link server function) and parsed again.
 
 const NUM = '(-?\\d{1,3}(?:\\.\\d+)?)';
 const PAIR_RE = new RegExp(`^\\s*\\(?\\s*${NUM}\\s*[,;\\s]\\s*${NUM}\\s*\\)?\\s*$`);

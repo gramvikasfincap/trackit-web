@@ -353,14 +353,17 @@ async function useLink() {
   markInvalid(input, false);
   let parsed = parseMapsInput(input.value);
   if (parsed.kind === 'short') {
-    const res = await fetch(`/api/resolve-maps-link?url=${encodeURIComponent(parsed.url)}`);
-    let body = null;
-    try {
-      body = await res.json();
-    } catch {
-      body = null;
+    // A short link has to be followed on the server (resolve-maps-link function).
+    const { data, error } = await supabase.functions.invoke('resolve-maps-link', { body: { url: parsed.url } });
+    let body = data;
+    if (error) {
+      try {
+        body = error.context && typeof error.context.json === 'function' ? await error.context.json() : null;
+      } catch {
+        body = null;
+      }
     }
-    if (!res.ok || !body || !body.url) {
+    if (error || !body || !body.url) {
       setFormError(errorEl, (body && body.error) || 'Could not open that short link. Open it in a browser and paste the full address instead.');
       markInvalid(input, true);
       return;
